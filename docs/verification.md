@@ -61,9 +61,16 @@ Non eseguiti: E2E browser, build/lint applicativi, integrazione SQL, accesso Sup
 
 Non serve aggiungere un runtime o un framework per SpecLedger. Le future prove database richiedono un ambiente dedicato con dati sintetici e ruoli reali, non dati/segreti di produzione né sole risposte mockate. Le istruzioni repository richiedono log API/PostgreSQL e schema live prima di futuri interventi database, non per questa sola ricostruzione statica.
 
+## Release 1.9.0 — PLAY-007, PLAY-008, PICK-006
+
+- Test mirati `NX_DAEMON=false npx nx test web --include='**/play-page.spec.ts' --include='**/app-store-live.spec.ts'`: 32 passati; transizione alla selezione, comandi sullo 0–0 e priorità nello snapshot esistente al login.
+- Smoke PostgreSQL isolato (PGlite, dati sintetici, funzioni e migrazione della repository): priorità e privilegi delle viste, scambio, riestrazione, rifiuto fuori dallo 0–0 e con revisione obsoleta, rollback della riestrazione con candidato inattivo, conferma e deduplicazione. Non verifica il deployment Supabase o due transazioni concorrenti.
+- Smoke mobile Chromium (Pixel 7, backend simulato): login senza seconda lettura della rosa, badge senza sovrapposizione ai pulsanti, scambio, riestrazione, scomparsa dei comandi dopo un gol e ritorno ai cinque candidati alla conferma.
+- PICK-007: i 32 test mirati passano con il contratto separato. Smoke PostgreSQL isolato con bonus 0/1 e permessi, confronto delle due viste su Supabase e smoke Chromium mobile con 0 esclusioni + bonus (nessun badge) e 12 esclusioni + bonus (badge 12 accanto all'avatar, nessuna lettura rosa extra).
+
 ## Ordine del lavoro di conformità, distinto dall'adozione conclusa
 
-1. Contratti a rischio di perdita risultato o inconsistenza: PLAY-003/PLAY-004 e HIST-003, con controlli RPC/transazioni e superficie reale.
+1. Contratti a rischio di perdita risultato o inconsistenza: PLAY-003/PLAY-007 e HIST-003, con controlli RPC/transazioni e superficie reale.
 2. Coerenza delle classifiche e dei vantaggi: RANK-002/RANK-003/RANK-004, con pari merito, soglia e taglio dell'anteprima.
 3. Vincoli condivisi di persistenza: PLAYER-003 e AWARD-003; prima di eventuali correzioni dati, ispezionare e chiedere decisioni sui casi storici reali.
 4. Categorie parziali nel profilo: PROFILE-005; verificare i rapporti indipendentemente e le risposte asincrone.

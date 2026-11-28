@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.9.0]
+
+### Features
+
+- **Selezione giocatori:** accanto all’avatar, l’icona della panchina mostra se un giocatore verrà scelto con più priorità alla prossima selezione a cui partecipa.
+- **Partita in corso:** prima di iniziare, puoi scambiare i colori delle squadre oppure ripetere l'estrazione con gli stessi candidati, preferenze e modalità.
+
+### Changes
+
+- **Partita:** finita una partita, torni alla selezione giocatori anzichè iniziare automaticamente una nuova partita.
+
 ## [1.8.0]
 
 ### Features

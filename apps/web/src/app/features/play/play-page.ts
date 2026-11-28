@@ -51,6 +51,10 @@ export class PlayPage {
       this.store.playReady() &&
       this.store.playConnected(),
   );
+  protected readonly atKickoff = computed(() => {
+    const { red, blue } = this.score();
+    return red === 0 && blue === 0;
+  });
 
   protected readonly selectedCount = computed(
     () =>
@@ -175,6 +179,12 @@ export class PlayPage {
     await this.changePlay('cancel');
   }
 
+  protected async changeKickoff(action: 'swap' | 'redraw'): Promise<void> {
+    if (this.atKickoff()) {
+      await this.changePlay(action);
+    }
+  }
+
   protected async retryPlaySync(): Promise<void> {
     if (!this.auth.companyUser() || this.busy()) {
       return;
@@ -192,7 +202,7 @@ export class PlayPage {
   }
 
   private async changePlay(
-    action: 'goal' | 'undo' | 'correct' | 'cancel' | 'finish',
+    action: Parameters<AppStore['changePlay']>[0],
     team?: TeamColor,
   ): Promise<void> {
     if (!this.canMutate() || !this.draft()) {

@@ -46,6 +46,7 @@ function setup(authorized = true) {
     data: state(1), error: null,
   });
   const rpc = vi.fn();
+  const rosterRead = vi.fn<(table: string) => void>();
   const companyUser = signal(authorized);
   const playSubscriptions = vi.fn();
   const client = {
@@ -68,12 +69,32 @@ function setup(authorized = true) {
     removeChannel: vi.fn().mockResolvedValue('ok'),
     rpc,
     from(table: string) {
-      const result = { data: table === 'players' ? players : [], error: null };
+      const roster = table === 'players' || table === 'players_with_draw_priority';
+      if (roster) rosterRead(table);
+      const data = table === 'players_with_draw_priority'
+        ? players.map((player, excluded_count) => ({
+            ...player, excluded_count, daily_bonus: 1, draw_priority: excluded_count + 1,
+          }))
+        : roster ? players : [];
+      const result = { data, error: null };
       const query = {
         select: () => query,
         eq: () => query,
         order: () => Promise.resolve(result),
-        single: readSnapshot,
+        single: async () => {
+          const snapshot = await readSnapshot();
+          if (table !== 'active_play_with_draw_priorities') return snapshot;
+          return {
+            ...snapshot,
+            data: {
+              ...snapshot.data,
+              draw_priorities: [
+                { id: 'a', excluded_count: 0, daily_bonus: 1, draw_priority: 1 },
+                { id: 'e', excluded_count: 2, daily_bonus: 1, draw_priority: 3 },
+              ],
+            },
+          };
+        },
       };
       return query;
     },
@@ -87,7 +108,7 @@ function setup(authorized = true) {
   const store = TestBed.inject(AppStore);
   TestBed.tick();
   return {
-    store, readSnapshot, rpc, companyUser, playSubscriptions,
+    store, readSnapshot, rpc, companyUser, playSubscriptions, rosterRead,
     receive: (value: Play) => onState({ new: value }),
     status(value: string, databaseReady = true) {
       onStatus(value);
@@ -113,6 +134,30 @@ describe('AppStore shared game synchronization', () => {
     status('SUBSCRIBED');
     await vi.waitFor(() => expect(store.playConnected()).toBe(true));
     expect(store.playDraft()?.red.map((player) => player.id)).toEqual(['a', 'b']);
+  });
+
+  it('PICK-007: reads exclusions without the daily bonus or an extra roster request at sign-in', async () => {
+    const { store, companyUser, rosterRead, status } = setup(false);
+    await vi.waitFor(() => expect(store.loading()).toBe(false));
+    expect(store.drawExclusions().size).toBe(0);
+    expect(rosterRead).toHaveBeenCalledExactlyOnceWith('players');
+
+    companyUser.set(true);
+    TestBed.tick();
+    status('SUBSCRIBED');
+    await vi.waitFor(() => expect(store.playConnected()).toBe(true));
+    expect(store.drawExclusions().get('a')).toBe(0);
+    expect(store.drawExclusions().get('e')).toBe(2);
+    expect(rosterRead).toHaveBeenCalledExactlyOnceWith('players');
+
+    await store.refresh();
+    expect(store.drawExclusions().get('a')).toBe(0);
+    expect(store.drawExclusions().get('e')).toBe(4);
+    expect(rosterRead.mock.calls).toEqual([['players'], ['players_with_draw_priority']]);
+
+    companyUser.set(false);
+    TestBed.tick();
+    expect(store.drawExclusions().size).toBe(0);
   });
 
   it('clears the game on logout and ignores late events and pending snapshots', async () => {
@@ -144,6 +189,35 @@ describe('AppStore shared game synchronization', () => {
     expect(store.playDraft()?.benched.map((player) => player.id)).toEqual(['e']);
     expect(store.playSelection().get('a')).toBe('red');
     expect(store.playSelection().get('c')).toBe('blue');
+  });
+
+  it('PLAY-007: returns to the same selection after confirmation without starting a round', async () => {
+    const { store, readSnapshot, status, rpc } = setup();
+    readSnapshot.mockResolvedValueOnce({
+      data: state(1, { phase: 'confirming', red_score: 6, blue_score: 4 }),
+      error: null,
+    });
+    status('SUBSCRIBED');
+    await vi.waitFor(() => expect(store.playConnected()).toBe(true));
+    expect(store.playConfirming()).toBe(true);
+
+    rpc.mockResolvedValueOnce({
+      data: state(2, {
+        phase: 'selection', round_id: null, red_players: [], blue_players: [],
+      }),
+      error: null,
+    });
+    await store.changePlay('finish');
+
+    expect(store.playDraft()).toBeNull();
+    expect(store.playScore()).toEqual({ red: 0, blue: 0 });
+    expect([...store.playSelection()]).toEqual([
+      ['a', 'red'], ['b', 'any'], ['c', 'blue'], ['d', 'any'], ['e', 'any'],
+    ]);
+    expect(store.teamPickingMode()).toBe('elo-balanced');
+    expect(rpc).toHaveBeenCalledExactlyOnceWith('mutate_play', {
+      p_round_id: 'round-one', p_expected_revision: 1, p_action: 'finish',
+    });
   });
 
   it('does not replace a newer realtime score with a delayed initial snapshot', async () => {

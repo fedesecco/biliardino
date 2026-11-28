@@ -6,7 +6,7 @@ Tutti i record: **Type: Requirement; Status: Accepted; Implementation: Implement
 
 Code: `apps/web/src/app/features/history/history-page.ts` e `.html`; `apps/web/src/app/core/app-store.service.ts` (`loadInitialHistory`, `loadHistoryForPlayer`, `loadMoreHistory`, `loadHistoryPageTracked`, `loadHistoryPage`, `fetchMatchRows`, `hydrateMatches`, `mapMatches`, `loadPlayerRecentMatches`, `deleteMatch`, `refreshMatchData`, `subscribeToChanges`). Migrazioni sotto `supabase/migrations/`: `202607210001_initial.sql`, `202607230002_import_legacy_history.sql`, `202607230003_legacy_statistics.sql`, `202607230004_delete_match_window.sql`, `202608050001_paginate_match_history.sql`, `202610170001_exclusion_priority.sql`.
 
-Eredita lettura pubblica e modifiche [AUTH](access.md), feedback e navigazione [GEN-002/GEN-003](../general.md). Calcoli/replay [ELO-002/ELO-003/ELO-005](ratings.md), priorità [PICK-005](team-selection.md), partita corrente [PLAY-004/PLAY-005](play.md). Lo storico non possiede una seconda politica di accesso.
+Eredita lettura pubblica e modifiche [AUTH](access.md), feedback e navigazione [GEN-002/GEN-003](../general.md). Calcoli/replay [ELO-002/ELO-003/ELO-005](ratings.md), priorità [PICK-005](team-selection.md), partita corrente [PLAY-005/PLAY-007](play.md). Lo storico non possiede una seconda politica di accesso.
 
 ## HIST-001 — Paginazione, filtro e recupero errori
 

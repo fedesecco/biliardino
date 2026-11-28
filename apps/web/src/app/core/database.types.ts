@@ -349,6 +349,12 @@ export type Database = {
       }
     }
     Views: {
+      active_play_with_draw_priorities: {
+        Row: Database["public"]["Tables"]["active_play"]["Row"] & {
+          draw_priorities: Json
+        }
+        Relationships: []
+      }
       monthly_elo_rankings: {
         Row: {
           elo_gained: number | null
@@ -498,6 +504,14 @@ export type Database = {
           type: Database["public"]["Enums"]["avatar_type"] | null
           win_rate: number | null
           wins: number | null
+        }
+        Relationships: []
+      }
+      players_with_draw_priority: {
+        Row: Database["public"]["Tables"]["players"]["Row"] & {
+          daily_bonus: number | null
+          draw_priority: number | null
+          excluded_count: number | null
         }
         Relationships: []
       }

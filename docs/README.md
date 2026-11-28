@@ -19,8 +19,8 @@ Ogni prefisso ha un solo ambito proprietario nell'intera repository. I collegame
 | ARCH | [architecture.md](architecture.md) | ARCH-001–ARCH-006: workspace, stato/RPC, migrazioni, test, runtime/deploy, release |
 | GEN | [general.md](general.md) | GEN-001–GEN-006: calendario, feedback, percorsi, dock, UI/accessibilità, changelog |
 | AUTH | [features/access.md](features/access.md) | AUTH-001–AUTH-006: account, sessione, lettura, mutazioni, slot pubblico, configurazione |
-| PLAY | [features/play.md](features/play.md) | PLAY-001–PLAY-006: tavolo, avvio, punteggio, conferma, concorrenza, recupero |
-| PICK | [features/team-selection.md](features/team-selection.md) | PICK-001–PICK-005: candidati, priorità, bilanciamento, validazione, replay contatori |
+| PLAY | [features/play.md](features/play.md) | PLAY-001–PLAY-008: tavolo, avvio, punteggio, conferma, concorrenza, recupero, comandi a 0–0 |
+| PICK | [features/team-selection.md](features/team-selection.md) | PICK-001–PICK-007: candidati, priorità, bilanciamento, validazione, replay contatori, badge panchina |
 | ELO | [features/ratings.md](features/ratings.md) | ELO-001–ELO-005: formula, modelli, replay/legacy, anteprima, propagazione |
 | HIST | [features/history.md](features/history.md) | HIST-001–HIST-005: pagine/filtro, card, eliminazione, import, realtime |
 | PLAYER | [features/players.md](features/players.md) | PLAYER-001–PLAYER-005: rosa, validazione, colori, tipo, salvataggio |

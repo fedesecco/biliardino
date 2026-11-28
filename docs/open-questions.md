@@ -33,7 +33,7 @@ La scelta dei pari merito è stata formulata nella domanda sulla **classifica gl
 | Requisito | Evidenza statica dello scostamento | Perimetro di una futura verifica, non eseguita qui |
 | --- | --- | --- |
 | [PLAY-003](features/play.md) | Stato `correcting` con finale valido non accettato da `finish`. | Transizioni e riconferma UI + RPC. |
-| [PLAY-004](features/play.md) | Registrazione e sorteggio successivo nella stessa transazione senza ritorno a selezione; partecipanti richiesti ancora attivi. | Risultato preservato con candidati disattivati o nuova formazione impossibile. |
+| [PLAY-007](features/play.md) | `record_match` richiede che i partecipanti siano ancora attivi. | Risultato preservato con partecipanti disattivati dopo l'avvio. |
 | [HIST-003](features/history.md) | SQL ammette confine di dieci minuti e timestamp futuri, diversamente dal contratto approvato. | Orologio server e soglie 0/10 minuti. |
 | [RANK-002](features/rankings.md) | Numerazione progressiva senza pari merito. | Classifica competitiva con salti e non qualificati intercalati. |
 | [RANK-003](features/rankings.md) | Medaglie uniche con spareggio per ID. | Medesimi vantaggi per tutti gli ex aequo. |

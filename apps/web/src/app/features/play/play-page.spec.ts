@@ -38,9 +38,11 @@ const playReady = signal(true);
 const playConnected = signal(true);
 const playSyncError = signal<string | null>(null);
 const companyUser = signal(true);
+const drawExclusions = signal<ReadonlyMap<string, number>>(new Map());
 
 const store = {
   activePlayers: computed(() => players),
+  drawExclusions,
   loading: signal(false),
   error: signal<string | null>(null),
   badgesFor: vi.fn().mockReturnValue([]),
@@ -77,6 +79,7 @@ describe('PlayPage', () => {
     playConnected.set(true);
     playSyncError.set(null);
     companyUser.set(true);
+    drawExclusions.set(new Map());
     store.loading.set(false);
     store.error.set(null);
     store.badgesFor.mockReset().mockReturnValue([]);
@@ -254,6 +257,86 @@ describe('PlayPage', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.red-team .score-tap span').textContent).toBe('3');
     expect(fixture.nativeElement.querySelector('.match-toolbar button').disabled).toBe(false);
+  });
+
+  it.each([
+    { action: 'swap', label: 'Scambia squadre', score: { red: 1, blue: 0 } },
+    { action: 'redraw', label: 'Ri-estrai', score: { red: 0, blue: 1 } },
+  ])('PLAY-008: sends $action at 0–0 without changing the shared lineups optimistically', async ({ action, label, score }) => {
+    setGame();
+    playConnected.set(false);
+    const fixture = createPlayFixture();
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const button = root.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!;
+    const lineups = () => [...root.querySelectorAll('.lineup strong')].map((name) => name.textContent);
+    const initialLineups = lineups();
+
+    expect(button.disabled).toBe(true);
+    button.click();
+    expect(store.changePlay).not.toHaveBeenCalled();
+
+    playConnected.set(true);
+    fixture.detectChanges();
+    expect(button.disabled).toBe(false);
+    button.click();
+    fixture.detectChanges();
+    expect(store.changePlay).toHaveBeenCalledExactlyOnceWith(action, undefined);
+    expect([...root.querySelectorAll<HTMLButtonElement>('.match-icon')].map((control) => control.disabled))
+      .toEqual([true, true]);
+    expect(lineups()).toEqual(initialLineups);
+
+    await fixture.whenStable();
+    playScore.set(score);
+    fixture.detectChanges();
+    expect(root.querySelectorAll('.match-icon')).toHaveLength(0);
+  });
+
+  it('PLAY-007: shows the restored selection after a confirmed shared result without starting another game', async () => {
+    setGame();
+    playScore.set({ red: 6, blue: 3 });
+    playConfirming.set(true);
+    store.changePlay.mockImplementation(async () => {
+      playSelection.set(new Map([['p1', 'red'], ['p2', 'blue'], ['p3', 'any'], ['p4', 'any'], ['p5', 'any']]));
+      playDraft.set(null);
+      playScore.set({ red: 0, blue: 0 });
+      playConfirming.set(false);
+    });
+    const fixture = createPlayFixture();
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+
+    root.querySelector<HTMLButtonElement>('.confirm-card .primary-button')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(store.changePlay).toHaveBeenCalledExactlyOnceWith('finish', undefined);
+    expect(store.startPlay).not.toHaveBeenCalled();
+    expect(root.querySelector('.match-view')).toBeNull();
+    expect(root.querySelectorAll('.selected-red')).toHaveLength(1);
+    expect(root.querySelectorAll('.selected-blue')).toHaveLength(1);
+    expect(root.querySelectorAll('.selected-any')).toHaveLength(3);
+  });
+
+  it('PICK-007: shows a bench badge only for positive exclusions and authorized users', () => {
+    drawExclusions.set(new Map([[players[0].id, 0], [players[1].id, 12]]));
+    const fixture = createPlayFixture();
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+
+    const badges = [...root.querySelectorAll<HTMLElement>('.draw-exclusions')];
+    expect(badges.map((badge) => badge.textContent.trim())).toEqual(['12']);
+    expect(badges[0].getAttribute('aria-label')).toBe('Esclusioni dall’estrazione: 12');
+    expect(root.querySelector('[aria-label="Seleziona Player 1"]')?.hasAttribute('aria-describedby'))
+      .toBe(false);
+    expect(root.querySelector('[aria-label="Seleziona Player 2"]')?.getAttribute('aria-describedby'))
+      .toBe(badges[0].id);
+
+    companyUser.set(false);
+    fixture.detectChanges();
+    expect(root.querySelectorAll('.draw-exclusions')).toHaveLength(0);
+    expect(root.querySelector('[aria-label="Seleziona Player 2"]')?.hasAttribute('aria-describedby'))
+      .toBe(false);
   });
 
   it('lets signed-in players retry a failed snapshot without hiding player selection', async () => {

@@ -6,7 +6,7 @@ Tutti i record attuali: **Type: Requirement; Status: Accepted; Implementation: I
 
 Fonti attuali: `apps/web/src/app/features/play/play-page.ts` (`toggleAny`, `chooseMode`, `updateSelection`, `createTeams`), `apps/web/src/app/core/app-store.service.ts` (`activePlayers`, `playSelection`, `teamPickingMode`, `startPlay`, `applyActivePlay`); migrazioni `202611050003_daily_first_game_priority.sql` (`pick_teams`), `202611050004_decrement_played_priority.sql` (`record_match`, `recalculate_excluded_counts`), `202611050001_shared_active_play.sql` (`start_play`, `mutate_play`). Tutti i percorsi SQL sono sotto `supabase/migrations/`.
 
-Eredita calendario [GEN-001](../general.md), feedback [GEN-002](../general.md), autorizzazioni [AUTH](access.md). Dipende da [PLAY-002, PLAY-004, PLAY-005](play.md) per avvio, conferma e transazione; [ELO-001](ratings.md) per il rating usato. Non è un secondo contratto di accesso.
+Eredita calendario [GEN-001](../general.md), feedback [GEN-002](../general.md), autorizzazioni [AUTH](access.md). Dipende da [PLAY-002, PLAY-005, PLAY-007, PLAY-008](play.md) per avvio, conferma e transazione; [ELO-001](ratings.md) per il rating usato. Non è un secondo contratto di accesso.
 
 ## PICK-001 — Candidati e preferenze locali
 
@@ -40,9 +40,26 @@ I limiti del helper preso isolatamente non sono il contratto browser: dopo la mi
 
 L'avvio, un goal, la correzione e l'annullamento di un giro non cambiano i contatori. Alla registrazione, tutti i candidati sono memorizzati in `match_pick_candidates`; i quattro partecipanti diminuiscono di uno con minimo zero, gli altri candidati aumentano di uno, i non candidati restano invariati. I contatori sono interi non negativi, senza reset giornaliero o massimo esplicito di prodotto.
 
-Il server blocca candidati e contatori in ordine identificativo. Quando parte il giro successivo PLAY-004, l'estrazione usa già i nuovi contatori e la partecipazione appena salvata, quindi il nuovo bonus giornaliero. Cancellando una partita HIST-003, `recalculate_excluded_counts` azzera i contatori e rigioca le sole selezioni conservate, ordinate per `matches.created_at`, poi `match_id`, applicando decremento/incremento attuale. Non ricostruisce candidati ignoti degli incontri anteriori all'introduzione della tabella. Le priorità sono debiti di esclusione persistenti, non una statistica completa di tutta la storia.
+Il server blocca candidati e contatori in ordine identificativo. Una nuova estrazione dopo una conferma esplicita usa i contatori aggiornati e la partecipazione appena salvata. Cancellando una partita HIST-003, `recalculate_excluded_counts` azzera i contatori e rigioca le sole selezioni conservate, ordinate per `matches.created_at`, poi `match_id`, applicando decremento/incremento attuale. Non ricostruisce candidati ignoti degli incontri anteriori all'introduzione della tabella. Le priorità sono debiti di esclusione persistenti, non una statistica completa di tutta la storia.
 
 Code: `202611050004_decrement_played_priority.sql`; tabelle/vincoli in `202610170001_exclusion_priority.sql`. Verification: mancano test SQL del replay, cancellazione, minimo zero, assenza di effetti su cancel e atomicità. Non confondere l'ispezione di `FOR UPDATE` con una prova di assenza di deadlock fra ricalcoli e altri RPC.
+
+## PICK-006 — Priorità visibile in selezione
+
+Status: Superseded
+Superseded by: PICK-007
+
+La prima variante del badge mostrava la priorità effettiva, incluso zero. Il proprietario ha scelto di mostrare soltanto il contatore delle esclusioni.
+
+## PICK-007 — Contatore panchina visibile in selezione
+
+Supersedes: PICK-006
+
+Nelle letture già previste della rosa e dello snapshot autenticato, il server restituisce separatamente il contatore delle esclusioni (PICK-005) e il bonus giornaliero (PICK-002), senza richieste aggiuntive. L'estrazione continua a usare la priorità effettiva.
+
+Per l'account autorizzato, accanto all'avatar il badge mostra solo il contatore delle esclusioni come numero sovrapposto all'icona della panchina, senza etichetta visibile. Con contatore zero o non disponibile il badge non compare, anche quando il bonus è positivo.
+
+Code: viste `players_with_draw_priority` e `active_play_with_draw_priorities`, `AppStore`, `PlayPage`. Tests: `app-store-live.spec.ts`, `play-page.spec.ts`.
 
 ## Storia conservata, non regole attuali accettate
 
@@ -60,4 +77,4 @@ Le regole anteriori non sono obblighi correnti; non si attribuisce retroattivame
 
 ## Decisioni accettate e limiti
 
-Il proprietario conferma preferenze di solo colore, senza posto garantito, pool superiore a due per colore con cap sui soli estratti, priorità persistenti e bonus giornaliero anche in Random. Il limite del salvataggio collegato alla nuova estrazione è registrato in PLAY-004, non una seconda regola locale. Nessuna modifica applicativa è inclusa.
+Il proprietario conferma preferenze di solo colore, senza posto garantito, pool superiore a due per colore con cap sui soli estratti, priorità persistenti e bonus giornaliero anche in Random.

@@ -74,6 +74,9 @@ export class AppStore {
     '#3279f6': '#bde0fe',
   };
   private historyLoadPromise: Promise<void> | null = null;
+  // Roster reads and shared snapshots can complete out of order.
+  private drawPriorityRequest = 0;
+  private appliedDrawPriorityRequest = 0;
   private realtimeChannel: RealtimeChannel | null = null;
   private playChannel: RealtimeChannel | null = null;
   private readonly historyPageSize = 25;
@@ -82,6 +85,7 @@ export class AppStore {
   private historyInitialized = false;
 
   readonly players = signal<Player[]>([]);
+  readonly drawExclusions = signal<ReadonlyMap<string, number>>(new Map());
   readonly statistics = signal<PlayerStatistic[]>([]);
   readonly monthlyRankings = signal<MonthlyEloRanking[]>([]);
   readonly monthlyChampions = signal<MonthlyChampion[]>([]);
@@ -197,6 +201,8 @@ export class AppStore {
         this.playDatabaseSubscribed = false;
         const channel = this.playChannel;
         this.playChannel = null;
+        this.appliedDrawPriorityRequest = this.drawPriorityRequest;
+        this.drawExclusions.set(new Map());
         this.activePlay.set(null);
         this.playReady.set(false);
         this.playConnected.set(false);
@@ -398,7 +404,7 @@ export class AppStore {
   }
 
   async changePlay(
-    action: 'goal' | 'undo' | 'correct' | 'cancel' | 'finish',
+    action: 'goal' | 'undo' | 'correct' | 'cancel' | 'finish' | 'swap' | 'redraw',
     team?: TeamColor,
   ): Promise<void> {
     const state = this.assertPlayWritable();
@@ -514,19 +520,31 @@ export class AppStore {
   }
 
   private async loadPlayers(): Promise<void> {
-    const { data, error } = await this.supabase.client
-      .from('players')
-      .select('*')
-      .order('name');
+    const companyUser = this.supabase.companyUser();
+    const priorityRequest = companyUser ? ++this.drawPriorityRequest : 0;
+    const client = this.supabase.client;
+    const { data, error } = await (companyUser
+      ? client.from('players_with_draw_priority').select('*').order('name')
+      : client.from('players').select('*').order('name'));
 
     if (error) {
       throw error;
     }
 
+    const exclusions = priorityRequest > this.appliedDrawPriorityRequest && this.supabase.companyUser()
+      ? new Map<string, number>()
+      : null;
     for (const player of data) {
       player.avatar_color =
         this.playerColorReplacements[player.avatar_color.toLowerCase()] ??
         player.avatar_color;
+      if (exclusions && 'excluded_count' in player && typeof player.excluded_count === 'number') {
+        exclusions.set(player.id, player.excluded_count);
+      }
+    }
+    if (exclusions) {
+      this.appliedDrawPriorityRequest = priorityRequest;
+      this.drawExclusions.set(exclusions);
     }
     this.players.set(data);
   }
@@ -825,10 +843,11 @@ export class AppStore {
       return;
     }
     const epoch = ++this.playConnectionEpoch;
+    const priorityRequest = ++this.drawPriorityRequest;
     this.playConnected.set(false);
     try {
       const { data, error } = await this.supabase.client
-        .from('active_play')
+        .from('active_play_with_draw_priorities')
         .select('*')
         .eq('id', true)
         .single();
@@ -837,6 +856,17 @@ export class AppStore {
       }
       if (error) {
         throw error;
+      }
+      if (priorityRequest > this.appliedDrawPriorityRequest && Array.isArray(data.draw_priorities)) {
+        const exclusions = new Map<string, number>();
+        for (const player of data.draw_priorities) {
+          if (player && typeof player === 'object' && !Array.isArray(player) &&
+              typeof player['id'] === 'string' && typeof player['excluded_count'] === 'number') {
+            exclusions.set(player['id'], player['excluded_count']);
+          }
+        }
+        this.appliedDrawPriorityRequest = priorityRequest;
+        this.drawExclusions.set(exclusions);
       }
       this.applyActivePlay(data);
       this.playConnected.set(true);

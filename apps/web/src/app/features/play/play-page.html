@@ -24,14 +24,30 @@
 <section class="match-view" aria-labelledby="match-title">
   <div class="match-toolbar">
     <h1 id="match-title">Partita</h1>
-    <button
-      class="secondary-button"
-      type="button"
-      (click)="changePlayers()"
-      [disabled]="!canMutate()"
-    >
-      Cambia
-    </button>
+    <div class="match-actions">
+      <button
+        class="secondary-button"
+        type="button"
+        (click)="changePlayers()"
+        [disabled]="!canMutate()"
+      >
+        Cambia
+      </button>
+      @if (atKickoff()) {
+      <button
+        class="secondary-button match-icon"
+        type="button"
+        aria-label="Ri-estrai"
+        title="Ri-estrai"
+        (click)="changeKickoff('redraw')"
+        [disabled]="!canMutate()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M20 4v5h-5M20 9a8 8 0 1 0 0 6" />
+        </svg>
+      </button>
+      }
+    </div>
   </div>
 
   <div class="scoreboard">
@@ -97,9 +113,22 @@
       </button>
     </article>
 
-    <div class="score-divider" aria-hidden="true">
-      <span>VS</span>
-    </div>
+    @if (atKickoff()) {
+    <button
+      class="score-divider match-icon"
+      type="button"
+      aria-label="Scambia squadre"
+      title="Scambia squadre"
+      (click)="changeKickoff('swap')"
+      [disabled]="!canMutate()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M3 8h17l-4-4M21 16H4l4 4" />
+      </svg>
+    </button>
+    } @else {
+    <div class="score-divider" aria-hidden="true">VS</div>
+    }
 
     <article class="team-panel blue-team">
       <div class="team-label"><span></span> Blu</div>
@@ -255,6 +284,7 @@
   } @else {
   <div class="players-grid">
     @for (player of store.activePlayers(); track player.id) {
+    @let excludedCount = auth.companyUser() ? (store.drawExclusions().get(player.id) ?? 0) : 0;
     <article
       class="player-card"
       [class.selected-any]="selection().get(player.id) === 'any'"
@@ -268,14 +298,25 @@
         [disabled]="!canSelect()"
         [attr.aria-pressed]="selection().has(player.id)"
         [attr.aria-label]="'Seleziona ' + player.name"
+        [attr.aria-describedby]="excludedCount > 0 ? 'draw-exclusions-' + player.id : null"
       >
-        <app-player-avatar
-          [name]="player.name"
-          [color]="player.avatar_color"
-          [type]="player.type"
-          [medal]="store.globalMedalFor(player.id)"
-          [badges]="store.badgesFor(player.id)"
-        />
+        <span class="player-avatar-row">
+          <app-player-avatar
+            [name]="player.name"
+            [color]="player.avatar_color"
+            [type]="player.type"
+            [medal]="store.globalMedalFor(player.id)"
+            [badges]="store.badgesFor(player.id)"
+          />
+          @if (excludedCount > 0) {
+          <span
+            class="draw-exclusions"
+            [id]="'draw-exclusions-' + player.id"
+            role="img"
+            [attr.aria-label]="'Esclusioni dall’estrazione: ' + excludedCount"
+          >{{ excludedCount }}</span>
+          }
+        </span>
         <span class="player-copy">
           <strong
             [class.medal-name-gold]="store.globalMedalFor(player.id) === 'gold'"

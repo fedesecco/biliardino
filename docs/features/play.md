@@ -29,16 +29,10 @@ Un risultato finale valido deve poter essere riconfermato dopo «Correggi», anc
 Code: `mutate_play`, vincoli tabella, `PlayPage.addGoal`, `removeGoal`, `correctScore`, `confirmMatch`. Tests: «renders shared game, score, correction and cancellation state from the store» verifica rendering di stati iniettati, **non** queste transizioni SQL. Mancano prove backend automatiche dei confini 0, 6, 6–6 e di tutti gli archi di fase.
 
 ## PLAY-004 — Conferma, giro successivo e annullamento
-Implementation: Partially implemented
+Status: Superseded
+Superseded by: PLAY-007
 
-
-Confermare deve registrare il risultato, attribuire `source_round_id` e aggiornare ELO, serie e priorità in modo coerente. Se è possibile, parte immediatamente un nuovo giro con gli stessi candidati/preferenze/modalità e punteggio 0–0; se non è più possibile formare squadre valide, il risultato deve comunque essere salvato e si torna alla selezione. Una disattivazione successiva all'avvio non deve perdere il risultato già giocato.
-
-**Scostamento attuale:** `mutate_play` registra e riestrae nella stessa transazione senza fallback: un errore nella nuova estrazione annulla anche la registrazione; `record_match` richiede inoltre i partecipanti ancora attivi. Il contratto accettato di indipendenza fra risultato e prossimo giro è quindi solo parzialmente implementato. Non è stata modificata questa transazione.
-
-`cancel` («Cambia») non registra il risultato: torna a `selection`, azzera round, squadre e punti, mantenendo nello slot candidati, preferenze e modalità. Il client ripristina queste scelte al passaggio di round/uscita dalla partita, non a ogni goal.
-
-Dopo successo lo store mostra la notifica, ricarica giocatori/statistiche/premi e, se già aperto, storico; confronta i riconoscimenti dei quattro partecipanti prima/dopo e prepara la coda dei nuovi riconoscimenti. Un errore di aggiornamento dati può lasciare dati derivati incompleti: non equivale automaticamente a mancata registrazione. Code: `mutate_play` rami `finish`/`cancel`, `AppStore.changePlay`, `refreshMatchData`, `recognitionSnapshots`. Tests UI: «keeps the final shared score visible when confirmation fails», «keeps the shared game visible when cancellation fails» verificano risultato e messaggio dopo errore simulato; non verificano atomicità, aggiornamento ELO o nuova estrazione.
+Il contratto precedente tentava una nuova estrazione automatica dopo il salvataggio. Dalla release 1.9 il proprietario richiede il ritorno alla selezione, senza un nuovo giro automatico.
 
 ## PLAY-005 — Concorrenza e idempotenza circoscritta
 
@@ -56,8 +50,27 @@ Il client abilita mutazioni solo dopo conferma della sottoscrizione database Rea
 
 La UI presenta errore e retry anche nella dialog finale, senza nascondere la partita; la selezione iniziale rimane visibile durante l'attesa. Code: costruttore AppStore, `synchronizePlay`, `retryPlaySync`, `subscribeToPlayChanges`, `applyActivePlay`, template gioco. Tests: tutti i casi di `app-store-live.spec.ts` ispezionati, compresi «does not replace a newer realtime score with a delayed initial snapshot», «does not confuse a joined socket with an active database subscription», «does not unlock editing when a snapshot completes after the connection was lost», «clears the game on logout and ignores late events and pending snapshots»; `play-page.spec.ts` verifica anche gioco read-only sia normale sia in conferma e retry. Sono simulazioni del client, non prova di consegna Realtime o resilienza multi-dispositivo reale.
 
+## PLAY-007 — Conferma e ritorno alla selezione
+
+Supersedes: PLAY-004
+
+Confermare registra il risultato con `source_round_id` e aggiorna ELO, serie e priorità nella stessa transazione. Poi torna alla selezione, senza estrarre automaticamente. Lo slot conserva candidati, preferenze e modalità, mentre round, squadre e punteggio sono azzerati. Un nuovo avvio è esplicito e segue PLAY-002. `cancel` torna alla stessa selezione senza salvare. Il client ripristina la rosa quando esce dalla partita.
+
+Restano notifica, aggiornamento dei dati e rilevamento dei riconoscimenti dopo il salvataggio. Una disattivazione successiva all'avvio non dovrebbe perdere il risultato già giocato: `record_match` richiede ancora i partecipanti attivi; questo limite preesistente è separato dalla rimozione del sorteggio automatico.
+
+Implementation: Partially implemented
+Code: `mutate_play` nella migrazione `202611280001_play_round_controls.sql`, `AppStore.changePlay`, `applyActivePlay`. Tests: `app-store-live.spec.ts`.
+
+## PLAY-008 — Comandi a punteggio zero
+
+A 0–0, la schermata della partita attiva offre «Scambia squadre» al centro e «Ri-estrai» in alto a destra. Fuori dallo 0–0 entrambi i comandi sono nascosti e il server li rifiuta. Valgono le autorizzazioni e la concorrenza di PLAY-005/PLAY-006.
+
+«Scambia squadre» inverte i colori delle due coppie del giro corrente senza alterare candidati, preferenze o modalità. «Ri-estrai» avvia un nuovo giro 0–0 nello stesso slot con gli stessi candidati, preferenze originali e modalità, riapplicando PICK-002/PICK-003; il risultato può coincidere. Nessuno dei comandi registra una partita o modifica le priorità. Se la nuova estrazione fallisce, il giro corrente resta intatto.
+
+Code: `mutate_play` nella migrazione `202611280001_play_round_controls.sql`, `AppStore.changePlay`, `PlayPage`. Tests: `play-page.spec.ts`.
+
 ## Storia e limiti
 
 - `CHANGELOG.md` 1.1.0 descrive conservazione durante navigazione; 1.8.0 introduce sincronizzazione e recupero dopo reload. La bozza iniziale rimane locale (PLAY-002).
-- Le scelte su riconferma e salvataggio indipendente sono accettate, ma PLAY-003 e PLAY-004 restano parzialmente implementati. Non si riscrive l'intento per giustificare l'SQL corrente.
+- Restano parziali la riconferma di PLAY-003 e il salvataggio con un partecipante disattivato di PLAY-007.
 - Lacune di verifica: integrazione SQL con AUTH, sequenze di fasi, rollback, gare fra comandi e due browser reali. Le esecuzioni disponibili sono separate dalle prove mancanti in [verification.md](../verification.md).
