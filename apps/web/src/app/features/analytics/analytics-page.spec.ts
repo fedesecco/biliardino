@@ -44,11 +44,11 @@ describe('AnalyticsPage', () => {
     expect(element.querySelector('#monthly-ranking')?.closest('.ranking-collapse')?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('renders the registered hero artwork for November 2026', () => {
+  it('AWARD-004: renders the registered hero artwork for December 2026', () => {
     monthlyRankingsSignal.set(
       monthlyRankings.map((standing) => ({
         ...standing,
-        month_start: '2026-11-01',
+        month_start: '2026-12-01',
       })),
     );
     const fixture = TestBed.createComponent(AnalyticsPage);
@@ -56,19 +56,19 @@ describe('AnalyticsPage', () => {
     const element = fixture.nativeElement as HTMLElement;
 
     expect(element.querySelector('#monthly-award-title')?.textContent?.trim()).toBe(
-      'Premio esclusivo Novembre 2026',
+      'Premio esclusivo Dicembre 2026',
     );
     expect(
       element
         .querySelector<HTMLImageElement>('app-trophy-artwork.hero img')
         ?.getAttribute('src'),
-    ).toBe('/trophies/2026-11-1024.webp');
+    ).toBe('/trophies/2026-12-1024.webp');
   });
   it('shows a pending message when the current month has no prize artwork', () => {
     monthlyRankingsSignal.set(
       monthlyRankings.map((standing) => ({
         ...standing,
-        month_start: '2026-12-01',
+        month_start: '2027-01-01',
       })),
     );
     const fixture = TestBed.createComponent(AnalyticsPage);
@@ -82,7 +82,7 @@ describe('AnalyticsPage', () => {
       element
         .querySelector('.fallback-trophy')
         ?.getAttribute('aria-label'),
-    ).toBe('Nessun premio disponibile per dicembre 2026');
+    ).toBe('Nessun premio disponibile per gennaio 2027');
   });
 
   it('previews the first three monthly standings rather than the global ELO order', () => {

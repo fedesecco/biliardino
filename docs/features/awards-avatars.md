@@ -69,13 +69,13 @@ Verification: integrazione isolata su mese corrente/passato, saldo positivo/null
 
 Il componente condiviso `TrophyArtwork` serve card mensile e bacheca/dialog; il nome accessibile del mese è italiano attraverso il calendario condiviso. I mesi **precedenti ad agosto 2026** sono retroattivi e usano la coppa cartacea `legacy-paper-256.webp`/`legacy-paper-1024.webp`, con etichetta `Miglior giocatore di …`.
 
-Da agosto 2026 il premio è classificato come esclusivo per data, indipendentemente dalla presenza dell'immagine. Il registro corrente contiene agosto, settembre, ottobre e novembre 2026. Ciascun mese registrato ha WebP 256 per thumbnail e 1024 per hero; senza registrazione, un mese da agosto in poi mostra la coppa SVG di fallback e il nome accessibile `Nessun premio disponibile per …`. Non sostituisce la coppa cartacea per i mesi retroattivi.
+Da agosto 2026 il premio è classificato come esclusivo per data, indipendentemente dalla presenza dell'immagine. Ciascun mese registrato ha WebP 256 per thumbnail e 1024 per hero; senza registrazione, un mese da agosto in poi mostra la coppa SVG di fallback e il nome accessibile `Nessun premio disponibile per …`. Non sostituisce la coppa cartacea per i mesi retroattivi.
 
 Nella card mensile l'intestazione `Premio esclusivo …` compare solo se il mese è nel registro; altrimenti compare `Non c'è ancora un premio per questo mese`. In bacheca la classificazione permanente/esclusiva si basa invece sulla soglia agosto, anche per un mese privo di artwork. Disponibilità grafica e diritto al premio sono quindi separati.
 
 Code: [trophy-artwork.ts](../../apps/web/src/app/core/trophy-artwork.ts), `TROPHY_IMAGE_BY_MONTH`, `LEGACY_PAPER_IMAGES`, `hasExclusiveTrophyArtwork`, `TrophyArtwork.isExclusive`, `imageUrl`, `artworkLabel`; [AnalyticsPage](../../apps/web/src/app/features/analytics/analytics-page.ts), `hasMonthlyArtwork`; [template card](../../apps/web/src/app/features/analytics/analytics-page.html); [PlayerDetailPage](../../apps/web/src/app/features/player-detail/player-detail-page.ts), `trophies`. I file registrati risultano presenti nella directory [public/trophies](../../apps/web/public/trophies); non sono state decodificate o validate le immagini.
 
-Tests: [analytics-page.spec.ts](../../apps/web/src/app/features/analytics/analytics-page.spec.ts), `renders the registered hero artwork for November 2026`, `shows a pending message when the current month has no prize artwork` (dicembre 2026 e fallback accessibile); [player-detail-page.spec.ts](../../apps/web/src/app/features/player-detail/player-detail-page.spec.ts), `shows retroactive paper awards and exclusive prizes in the bacheca` (thumbnail luglio/agosto/ottobre/novembre).
+Tests: [analytics-page.spec.ts](../../apps/web/src/app/features/analytics/analytics-page.spec.ts) per l'artwork hero del mese e il fallback accessibile; [player-detail-page.spec.ts](../../apps/web/src/app/features/player-detail/player-detail-page.spec.ts) per i thumbnail dei premi retroattivi ed esclusivi in bacheca.
 
 Gap: mese esclusivo senza registro già in bacheca, mese registrato scelto nel dialog hero e aspetto visivo reale. La copertura dei due formati nei consumatori non prova la qualità/trasparenza degli asset.
 
@@ -87,7 +87,9 @@ Il percorso di repository per una futura aggiunta è `npm run badge:prepare -- -
 
 Genera i due WebP `YYYY-MM-1024.webp` e `YYYY-MM-256.webp` e registra la chiave `YYYY-MM-01` in `TROPHY_IMAGE_BY_MONTH`; rieseguire non duplica la voce già registrata (ma rigenera i file). La label del mese resta nel componente condiviso. Non si rimuovono i fallback.
 
-Il workflow della skill richiede inoltre di controllare le fixture che usano quel mese come non registrato, aggiornare la release pendente del changelog e verificare consumatori hero/thumbnail con i task di progetto. Browser solo se cambiano componente/template/stile/layout, non per la normale sola aggiunta asset. Queste sono istruzioni per un **successivo incarico artwork**: qui non sono stati generati file, cambiati changelog/versioni o lanciati task.
+La sola aggiunta di artwork, senza cambiamenti al comportamento dell'app, è un aggiornamento di contenuto: non va annunciata agli utenti, non entra nel changelog e non incrementa la versione ([eccezione ad ARCH-006](../architecture.md#arch-006--release-changelog-e-fonte-della-versione)). Il premio si rivela nella card del mese pertinente secondo AWARD-004, non quando il file viene aggiunto. Eccezione approvata dal proprietario.
+
+Prima della verifica, spostare le fixture che usano il nuovo mese come esempio non registrato. Verificare i consumatori hero e thumbnail con i task di progetto. Browser solo se cambiano componente, template, stile o layout.
 
 Source / evidence: [skill monthly-badge-artwork](../../.agents/skills/monthly-badge-artwork/SKILL.md), [prepare-monthly-badge.mjs](../../.agents/skills/monthly-badge-artwork/scripts/prepare-monthly-badge.mjs), `assertSource`, `registerArtwork`, `parseArgs`; [package.json](../../package.json), script `badge:prepare`. La distinzione del fallback per epoca è esplicitata in AWARD-004 sulla base del consumatore corrente; la frase generica «mesi sconosciuti» della skill non implica sostituire i retroattivi.
 

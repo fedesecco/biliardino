@@ -89,7 +89,7 @@ Type: Decision
 Status: Accepted
 Source: istruzioni repository preesistenti, sezione Delivery and versioning; implementazione della versione ispezionata.
 
-Ogni commit rappresenta una versione applicativa. Il lavoro implementativo non ancora committato confluisce in una sola versione pendente nel changelog e nei due manifest npm. Solo fix: patch; se si aggiunge una feature prima del commit, la versione pendente diventa la prossima minor e ingloba i fix. `Bugfixes` descrive difetti verificati; `Changes` descrive affinamenti non difettuali.
+Il lavoro implementativo non ancora committato confluisce in una sola versione pendente nel changelog e nei due manifest npm. Solo fix: patch; se si aggiunge una feature prima del commit, la versione pendente diventa la prossima minor e ingloba i fix. `Bugfixes` descrive difetti verificati; `Changes` descrive affinamenti non difettuali. Per la sola aggiunta di illustrazioni mensili si applica l'eccezione [AWARD-005](features/awards-avatars.md).
 
 La versione mostrata dalla shell proviene da `package.json` attraverso `APP_VERSION`. Il changelog rivolto all'utente resta in radice; le specifiche descrivono i contratti correnti e conservano separatamente la loro evoluzione. Non si duplica nel ledger il testo integrale di ogni release.
 

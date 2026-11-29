@@ -25,7 +25,7 @@ Use the fast path for a normal artwork-only addition: the candidate, generated W
 
    It is idempotent: rerunning it for an already registered month does not duplicate the registry entry.
 4. Before running checks, inspect existing specs for fixtures that intentionally use the new month as an unregistered month. Move those fixtures to the next unregistered month; otherwise the expected fallback test will fail after a valid registration.
-5. Update the current pending release in `CHANGELOG.md`. Do not create a second pending version. If the current pending release is already a feature/minor release, fold the badge entry into it.
+5. For artwork-only additions, do not announce the addition, update `CHANGELOG.md`, or bump the application version. See [AWARD-005](../../../docs/features/awards-avatars.md#award-005--preparazione-e-registrazione-di-nuovi-artwork).
 6. Verify the generated files exist and the registry contains exactly one entry for `YYYY-MM-01`. Then run the focused Nx checks once, after all edits:
 
    ```bash
@@ -60,4 +60,4 @@ Do not replace the legacy fallback artwork. Unknown months must continue to use 
 - [ ] Registry contains exactly one entry for the month.
 - [ ] Monthly-card and trophy-board specs cover the registered hero and thumbnail paths.
 - [ ] `npx nx test web && npx nx lint web && npx nx build web` pass after all edits.
-- [ ] Current pending changelog entry describes the new monthly prize.
+- [ ] Artwork-only addition has no announcement, changelog entry, or version bump.

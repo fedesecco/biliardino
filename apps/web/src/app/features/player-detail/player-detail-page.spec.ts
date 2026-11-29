@@ -57,10 +57,10 @@ const octoberTrophy: MonthlyChampion = {
   awarded_at: '2026-11-01T03:05:00.000Z',
 };
 
-const novemberTrophy: MonthlyChampion = {
+const decemberTrophy: MonthlyChampion = {
   ...octoberTrophy,
-  month_start: '2026-11-01',
-  awarded_at: '2026-12-01T03:05:00.000Z',
+  month_start: '2026-12-01',
+  awarded_at: '2027-01-01T03:05:00.000Z',
 };
 
 const exclusiveTrophy: MonthlyChampion = {
@@ -169,7 +169,7 @@ describe('PlayerDetailPage', () => {
             loading: signal(false),
             statistics: signal([player, secondPlayer]),
             monthlyChampions: signal([
-              novemberTrophy,
+              decemberTrophy,
               octoberTrophy,
               exclusiveTrophy,
               trophy,
@@ -184,7 +184,7 @@ describe('PlayerDetailPage', () => {
     }).compileComponents();
   });
 
-  it('shows retroactive paper awards and exclusive prizes in the bacheca', () => {
+  it('AWARD-004: shows retroactive paper awards and exclusive prizes in the bacheca', () => {
     const fixture = TestBed.createComponent(PlayerDetailPage);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
@@ -203,7 +203,7 @@ describe('PlayerDetailPage', () => {
       ...element.querySelectorAll<HTMLButtonElement>('.trophy-grid button'),
     ].map((button) => button.getAttribute('aria-label'));
     expect(awardLabels).toEqual([
-      'Apri Premio esclusivo Novembre 2026',
+      'Apri Premio esclusivo Dicembre 2026',
       'Apri Premio esclusivo Ottobre 2026',
       'Apri Premio esclusivo Agosto 2026',
       'Apri Miglior giocatore di luglio 2026',
@@ -213,7 +213,7 @@ describe('PlayerDetailPage', () => {
         (image) => image.getAttribute('src'),
       ),
     ).toEqual([
-      '/trophies/2026-11-256.webp',
+      '/trophies/2026-12-256.webp',
       '/trophies/2026-10-256.webp',
       '/trophies/2026-08-256.webp',
     ]);
