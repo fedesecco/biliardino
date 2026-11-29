@@ -30,6 +30,54 @@ const TROPHY_IMAGE_BY_MONTH: Record<string, TrophyImages> = {
     thumbnail: '/trophies/2026-12-256.webp',
     hero: '/trophies/2026-12-1024.webp',
   },
+  '2027-01-01': {
+    thumbnail: '/trophies/2027-01-256.webp',
+    hero: '/trophies/2027-01-1024.webp',
+  },
+  '2027-02-01': {
+    thumbnail: '/trophies/2027-02-256.webp',
+    hero: '/trophies/2027-02-1024.webp',
+  },
+  '2027-03-01': {
+    thumbnail: '/trophies/2027-03-256.webp',
+    hero: '/trophies/2027-03-1024.webp',
+  },
+  '2027-04-01': {
+    thumbnail: '/trophies/2027-04-256.webp',
+    hero: '/trophies/2027-04-1024.webp',
+  },
+  '2027-05-01': {
+    thumbnail: '/trophies/2027-05-256.webp',
+    hero: '/trophies/2027-05-1024.webp',
+  },
+  '2027-06-01': {
+    thumbnail: '/trophies/2027-06-256.webp',
+    hero: '/trophies/2027-06-1024.webp',
+  },
+  '2027-07-01': {
+    thumbnail: '/trophies/2027-07-256.webp',
+    hero: '/trophies/2027-07-1024.webp',
+  },
+  '2027-08-01': {
+    thumbnail: '/trophies/2027-08-256.webp',
+    hero: '/trophies/2027-08-1024.webp',
+  },
+  '2027-09-01': {
+    thumbnail: '/trophies/2027-09-256.webp',
+    hero: '/trophies/2027-09-1024.webp',
+  },
+  '2027-10-01': {
+    thumbnail: '/trophies/2027-10-256.webp',
+    hero: '/trophies/2027-10-1024.webp',
+  },
+  '2027-11-01': {
+    thumbnail: '/trophies/2027-11-256.webp',
+    hero: '/trophies/2027-11-1024.webp',
+  },
+  '2027-12-01': {
+    thumbnail: '/trophies/2027-12-256.webp',
+    hero: '/trophies/2027-12-1024.webp',
+  },
 };
 export function hasExclusiveTrophyArtwork(monthStart: string): boolean {
   return Boolean(TROPHY_IMAGE_BY_MONTH[monthStart]);
