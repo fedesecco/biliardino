@@ -25,6 +25,8 @@ import type {
 } from './models';
 import { SupabaseService } from './supabase.service';
 import type { Database } from './database.types';
+import { globalRankingRows } from './global-ranking';
+import { permanentTrophies, type PodiumAward } from './permanent-trophy';
 import {
   calculateMonthlyBadgesFromStandings,
   calculateWinStreakBadges,
@@ -50,7 +52,6 @@ interface MatchHistoryCursor {
   id: string;
 }
 
-const MINIMUM_GAMES_FOR_GLOBAL_RANKING = 10;
 const GLOBAL_MEDAL_BY_POSITION: Record<
   1 | 2 | 3,
   PlayerAvatarMedal
@@ -89,6 +90,10 @@ export class AppStore {
   readonly statistics = signal<PlayerStatistic[]>([]);
   readonly monthlyRankings = signal<MonthlyEloRanking[]>([]);
   readonly monthlyChampions = signal<MonthlyChampion[]>([]);
+  private readonly podiumTrophies = signal<PodiumAward[]>([]);
+  readonly permanentTrophies = computed(() =>
+    permanentTrophies(this.monthlyChampions(), this.podiumTrophies()),
+  );
   readonly historyMatches = signal<MatchRecord[]>([]);
   readonly historyLoading = signal(false);
   readonly historyError = signal<string | null>(null);
@@ -103,36 +108,14 @@ export class AppStore {
   readonly activePlayers = computed(() =>
     this.players().filter((player) => player.active),
   );
+  readonly globalRanking = computed(() => globalRankingRows(this.statistics()));
   readonly globalMedals = computed(() => {
     const medals = new Map<string, PlayerAvatarMedal>();
-    const rankedPlayers = this.statistics()
-      .filter(
-        (statistic) =>
-          statistic.games >= MINIMUM_GAMES_FOR_GLOBAL_RANKING,
-      )
-      .sort((left, right) => {
-        const eloDifference = right.current_elo - left.current_elo;
-        if (eloDifference !== 0) {
-          return eloDifference;
-        }
-
-        if (left.id < right.id) {
-          return -1;
-        }
-
-        if (left.id > right.id) {
-          return 1;
-        }
-
-        return 0;
-      })
-      .slice(0, 3);
-
-    for (const [index, statistic] of rankedPlayers.entries()) {
-      const position = (index + 1) as 1 | 2 | 3;
-      medals.set(statistic.id, GLOBAL_MEDAL_BY_POSITION[position]);
+    for (const { stat, rank } of this.globalRanking()) {
+      if (rank === 1 || rank === 2 || rank === 3) {
+        medals.set(stat.id, GLOBAL_MEDAL_BY_POSITION[rank]);
+      }
     }
-
     return medals;
   });
   readonly badges = computed(() => {
@@ -259,6 +242,7 @@ export class AppStore {
       await Promise.all([
         this.loadStatistics(),
         this.loadMonthlyAwards(),
+        this.loadPodiumTrophies(),
       ]);
     } catch (error: unknown) {
       this.error.set(this.errorMessage(error));
@@ -640,6 +624,19 @@ export class AppStore {
     );
   }
 
+  private async loadPodiumTrophies(): Promise<void> {
+    const { data, error } = await this.supabase.client
+      .from('podium_trophies_2026')
+      .select('player_id, position')
+      .order('position');
+
+    if (error) {
+      throw error;
+    }
+
+    this.podiumTrophies.set(data);
+  }
+
 
   private async loadHistoryPageTracked(): Promise<void> {
     const pageLoad = this.loadHistoryPage();
@@ -895,6 +892,14 @@ export class AppStore {
         'postgres_changes',
         { event: '*', schema: 'public', table: 'monthly_champions' },
         () => void this.loadMonthlyAwards(),
+      )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'podium_trophies_2026' },
+        () =>
+          void this.loadPodiumTrophies().catch((error: unknown) =>
+            this.error.set(this.errorMessage(error)),
+          ),
       )
       .subscribe();
   }

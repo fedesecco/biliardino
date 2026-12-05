@@ -1,5 +1,6 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
+import { isRetroactiveMonthlyTrophy, monthlyTrophyTitle } from './permanent-trophy';
 import { italianMonthLabel } from './rome-calendar/rome-calendar';
 
 export type TrophyArtworkSize = 'thumbnail' | 'hero';
@@ -186,12 +187,23 @@ const LEGACY_PAPER_IMAGES: TrophyImages = {
       box-shadow: none;
     }
 
+    :host(.on-shelf) {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+      overflow: visible;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      transform: none;
+    }
+
     img {
       width: 100%;
       height: 100%;
       object-fit: contain;
       transform: rotateY(-5deg) rotateX(2deg) scale(1.08);
-      transition: transform 300ms ease;
     }
 
 
@@ -201,24 +213,19 @@ const LEGACY_PAPER_IMAGES: TrophyImages = {
       object-fit: contain;
       filter: drop-shadow(0 0.65rem 0.45rem rgb(85 50 5 / 20%));
       transform: rotateY(-8deg) rotateX(3deg);
-      transition: transform 300ms ease;
-    }
-
-
-    :host(:hover) img,
-    :host(:hover) .fallback-trophy {
-      transform: rotateY(8deg) rotateX(-2deg) translateY(-0.12rem);
     }
   `,
   host: {
     '[class]': 'size() + (isExclusive() ? " exclusive" : " legacy")',
+    '[class.on-shelf]': 'onShelf()',
   },
 })
 export class TrophyArtwork {
   readonly monthStart = input.required<string>();
   readonly size = input<TrophyArtworkSize>('thumbnail');
+  readonly onShelf = input(false);
   protected readonly isExclusive = computed(
-    () => this.monthStart() >= '2026-08-01',
+    () => !isRetroactiveMonthlyTrophy(this.monthStart()),
   );
   protected readonly imageUrl = computed(() => {
     const images = this.isExclusive()
@@ -228,11 +235,9 @@ export class TrophyArtwork {
   });
   protected readonly artworkLabel = computed(() => {
     if (this.isExclusive() && !hasExclusiveTrophyArtwork(this.monthStart())) {
-      return `Nessun premio disponibile per ${this.monthLabel()}`;
+      return `Illustrazione del trofeo mensile non disponibile per ${this.monthLabel()}`;
     }
-    return this.isExclusive()
-      ? `Premio esclusivo ${this.monthLabel()}`
-      : `Miglior giocatore di ${this.monthLabel()}`;
+    return monthlyTrophyTitle(this.monthStart());
   });
   protected readonly imageDimension = computed(() =>
     this.size() === 'hero' ? 1024 : 256,

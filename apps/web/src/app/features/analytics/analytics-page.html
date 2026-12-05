@@ -1,7 +1,4 @@
-<section class="analytics-page" aria-labelledby="classifications-title">
-  <div class="page-heading">
-    <h1 id="classifications-title">Classifiche</h1>
-  </div>
+<section class="analytics-page" aria-label="Classifiche">
 
   @if (store.error(); as error) {
   <p class="error-banner" role="alert">{{ error }}</p>
@@ -11,51 +8,74 @@
   <div class="awards-grid">
     <section
       class="award-card global-card surface"
+      [class.expanded]="globalRankingOpen()"
       aria-labelledby="global-ranking-title"
     >
-      <button
-        type="button"
-        class="award-trigger"
-        (click)="globalRankingOpen.set(!globalRankingOpen())"
-        [attr.aria-expanded]="globalRankingOpen()"
-        aria-controls="global-ranking"
-        aria-labelledby="global-ranking-title"
-      >
-      <div class="award-copy">
-        <h2 id="global-ranking-title">Classifica globale</h2>
-      </div>
+      <header class="award-heading">
+        <h2 id="global-ranking-title">
+          <button
+            type="button"
+            class="award-trigger"
+            (click)="globalRankingOpen.set(!globalRankingOpen())"
+            [attr.aria-expanded]="globalRankingOpen()"
+            aria-controls="global-ranking"
+          >
+            Classifica globale
+          </button>
+        </h2>
+        @if (hasAnnualTrophies()) {
+        <button class="trophy-shortcut" type="button" aria-haspopup="dialog"
+          [attr.aria-label]="'Apri trofei annuali ' + annualTrophyYear" (click)="openAnnualTrophies($event)">
+          <ng-container [ngTemplateOutlet]="trophyIcon" />
+        </button>
+        }
+        <button
+          type="button"
+          class="global-ranking-filter"
+          [attr.aria-label]="hideUnqualified() ? 'Mostra i giocatori non classificabili' : 'Nascondi i giocatori non classificabili'"
+          [attr.title]="hideUnqualified() ? 'Mostra i giocatori non classificabili' : 'Nascondi i giocatori non classificabili'"
+          aria-controls="global-ranking"
+          [attr.aria-pressed]="hideUnqualified()"
+          (click)="hideUnqualified.set(!hideUnqualified())"
+        >
+          <span class="inactive-player-icon" aria-hidden="true">👻</span>
+        </button>
+      </header>
       @if (!globalRankingOpen()) {
       <div
         class="ranking-preview"
         aria-label="Anteprima della classifica globale"
       >
-        @if (globalLeaders().length === 0) {
-        <p class="empty-ranking">La classifica comparirà dopo la prima partita.</p>
-        } @else {
-        @for (player of globalLeaders(); track player.id; let position = $index) {
+        @for (row of globalLeaders(); track row.stat.id) {
+        @let player = row.stat;
+        @let medal = store.globalMedalFor(player.id);
         <div class="ranking-preview-row">
-          <span class="ranking-preview-rank">{{ position + 1 }}</span>
+          <span class="ranking-preview-rank">{{ row.rank }}</span>
           <app-player-avatar
             [name]="player.name"
             [color]="player.avatar_color"
             [type]="player.type"
-            [medal]="store.globalMedalFor(player.id)"
+            [medal]="medal"
             [badges]="store.badgesFor(player.id)"
             size="small"
           />
           <strong
-            [class.medal-name-gold]="store.globalMedalFor(player.id) === 'gold'"
-            [class.medal-name-silver]="store.globalMedalFor(player.id) === 'silver'"
-            [class.medal-name-bronze]="store.globalMedalFor(player.id) === 'bronze'"
+            [class.medal-name-gold]="medal === 'gold'"
+            [class.medal-name-silver]="medal === 'silver'"
+            [class.medal-name-bronze]="medal === 'bronze'"
             >{{ player.name }}</strong
           >
           <b>{{ player.current_elo | number: '1.0-0' }}</b>
         </div>
-        }
+        } @empty {
+        <p class="empty-ranking">
+          {{ store.globalRanking().length === 0
+            ? 'La classifica comparirà dopo la prima partita.'
+            : 'Nessun giocatore ha raggiunto dieci partite.' }}
+        </p>
         }
       </div>
       }
-      </button>
       <div
         class="ranking-collapse"
         [class.open]="globalRankingOpen()"
@@ -64,35 +84,33 @@
       >
         <div class="ranking-collapse-inner">
           <div id="global-ranking" class="award-ranking" role="region" aria-labelledby="global-ranking-title">
-            <app-ranking-page [embedded]="true" />
+            <app-ranking-page [embedded]="true" [hideUnqualified]="hideUnqualified()" />
           </div>
         </div>
       </div>
     </section>
     <section
       class="award-card monthly-award surface"
+      [class.expanded]="monthlyRankingOpen()"
       aria-labelledby="monthly-award-title"
     >
-      <button
-        type="button"
-        class="award-trigger"
-        (click)="monthlyRankingOpen.set(!monthlyRankingOpen())"
-        [attr.aria-expanded]="monthlyRankingOpen()"
-        aria-controls="monthly-ranking"
-        aria-labelledby="monthly-award-title"
-      >
-        <div class="award-copy">
-          @if (hasMonthlyArtwork()) {
-          <h2 id="monthly-award-title">
-            Premio esclusivo {{ monthLabel() }}
-          </h2>
-          } @else {
-          <h2 id="monthly-award-title">
-            Non c'è ancora un premio per questo mese
-          </h2>
-          }
-        </div>
-        <app-trophy-artwork [monthStart]="monthStart()" size="hero" />
+      <header class="award-heading">
+        <h2 id="monthly-award-title">
+          <button
+            type="button"
+            class="award-trigger"
+            (click)="monthlyRankingOpen.set(!monthlyRankingOpen())"
+            [attr.aria-expanded]="monthlyRankingOpen()"
+            aria-controls="monthly-ranking"
+          >
+            Classifica mensile
+          </button>
+        </h2>
+        <button class="trophy-shortcut" type="button" aria-haspopup="dialog"
+          [attr.aria-label]="'Apri ' + monthlyTrophyTitle()" (click)="openMonthlyTrophy($event)">
+          <ng-container [ngTemplateOutlet]="trophyIcon" />
+        </button>
+      </header>
           @if (!monthlyRankingOpen()) {
           <div class="ranking-preview" aria-label="Anteprima della classifica mensile">
             @if (monthlyLeaders().length === 0) {
@@ -121,7 +139,6 @@
             }
           </div>
           }
-      </button>
 
       <div
         class="ranking-collapse"
@@ -168,3 +185,35 @@
 
   }
 </section>
+
+<dialog #trophyDialog class="trophy-preview-dialog" aria-labelledby="trophy-preview-title"
+  tabindex="-1" [class.annual-trophy-dialog]="selectedTrophy()?.kind === 'annual'" (close)="onTrophyClose()"
+  (click)="onTrophyDialogClick($event)" (keydown)="onTrophyDialogKeydown($event)">
+  <h2 id="trophy-preview-title">{{ selectedTrophy()?.title }}</h2>
+  @if (selectedTrophy(); as trophy) {
+  @if (trophy.kind === 'annual') {
+  <div class="annual-trophy-art">
+    @for (position of annualTrophyPositions; track position) {
+    <img [ngSrc]="annualTrophyImage(position, 1024)" width="1024" height="1024" [alt]="position + '° posto'" />
+    }
+  </div>
+  } @else {
+  <app-trophy-artwork [monthStart]="trophy.monthStart" size="hero" />
+  }
+  @if (trophyAssigned()) {
+  <p>{{ trophy.kind === 'annual' ? 'Trofei annuali assegnati' : 'Trofeo assegnato' }}</p>
+  } @else if (countdown(); as remaining) {
+  <p>Assegnazione prevista tra <strong role="timer">{{ remaining }}</strong></p>
+  } @else {
+  <p>Assegnazione non ancora pubblicata</p>
+  }
+  }
+</dialog>
+
+<ng-template #trophyIcon>
+  <svg aria-hidden="true" viewBox="0 0 24 24">
+    <path d="M7 6H3v2a4 4 0 0 0 5 4m9-6h4v2a4 4 0 0 1-5 4M12 14v4m-4 2h8" />
+    <path class="trophy-cup" d="M7 4h10v5a5 5 0 0 1-10 0V4Zm3 14h4l2 2H8l2-2Z" />
+    <path class="trophy-shine" d="M10 6.5v3" />
+  </svg>
+</ng-template>

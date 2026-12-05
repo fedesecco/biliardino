@@ -15,6 +15,7 @@ import {
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { APP_VERSION } from './app-version';
 import { AppStore } from './core/app-store.service';
+import { ChangelogVisit } from './changelog-visit';
 import { recognitionDialogTitle } from './core/recognitions/recognitions';
 import { SupabaseService } from './core/supabase.service';
 
@@ -23,12 +24,14 @@ import { SupabaseService } from './core/supabase.service';
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',
+  host: { '(window:storage)': 'changelogVisit.syncStorage($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
   protected readonly auth = inject(SupabaseService);
   protected readonly store = inject(AppStore);
   protected readonly appVersion = APP_VERSION;
+  protected readonly changelogVisit = inject(ChangelogVisit);
   protected readonly recognitionDialogTitle = recognitionDialogTitle;
   protected readonly pageActions =
     signal<Signal<TemplateRef<unknown> | undefined> | null>(null);

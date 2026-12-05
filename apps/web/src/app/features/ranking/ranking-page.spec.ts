@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AppStore } from '../../core/app-store.service';
 import { AVATAR_SETS } from '../../core/avatar-assets/avatar-assets';
+import { globalRankingRows } from '../../core/global-ranking';
 import type { PlayerStatistic } from '../../core/models';
 import { RankingPage } from './ranking-page';
 
@@ -23,6 +24,7 @@ const statistic: PlayerStatistic = {
 };
 
 const statistics: PlayerStatistic[] = [
+  { ...statistic, id: 'tied-id', name: 'Bruno Neri', games: 10 },
   statistic,
   {
     ...statistic,
@@ -41,17 +43,17 @@ const statistics: PlayerStatistic[] = [
 ];
 
 const globalMedalFor = vi.fn((playerId: string) => {
-  if (playerId === 'leader-id') {
+  if (playerId === 'leader-id' || playerId === 'tied-id') {
     return 'gold';
   }
   if (playerId === 'qualified-id') {
-    return 'silver';
+    return 'bronze';
   }
   return null;
 });
 
 describe('RankingPage', () => {
-  it('keeps ELO order but numbers only classified players', async () => {
+  it('RANK-002, RANK-003: shares positions and medals without counting unqualified players', async () => {
     await TestBed.configureTestingModule({
       imports: [RankingPage],
       providers: [
@@ -61,7 +63,7 @@ describe('RankingPage', () => {
           useValue: {
             error: signal<string | null>(null),
             loading: signal(false),
-            statistics: signal(statistics),
+            globalRanking: signal(globalRankingRows(statistics)),
             badgesFor: vi.fn().mockReturnValue([]),
             globalMedalFor,
           },
@@ -78,42 +80,41 @@ describe('RankingPage', () => {
       [...rows].map((row) =>
         row.querySelector('.player-name strong')?.textContent?.trim(),
       ),
-    ).toEqual(['Mario Rossi', 'Luigi Bianchi', 'Anna Verdi']);
-    expect(rows[0].querySelector('.rank')?.textContent?.trim()).toBe('1');
-    expect(rows[1].classList).toContain('unranked');
-    expect(rows[1].querySelector('.rank')?.textContent?.trim()).toBe('—');
+    ).toEqual(['Mario Rossi', 'Bruno Neri', 'Luigi Bianchi', 'Anna Verdi']);
+    expect([...rows].map((row) => row.querySelector('.rank')?.textContent?.trim()))
+      .toEqual(['1', '1', '—', '3']);
+    expect(rows[2].classList).toContain('unranked');
     expect(
-      rows[1].querySelector('.classification-progress')?.textContent,
+      rows[2].querySelector('.classification-progress')?.textContent,
     ).toMatch(/Manca\s+1\s+partita/);
-    expect(rows[2].querySelector('.rank')?.textContent?.trim()).toBe('2');
     expect(
       rows[0].querySelector('app-player-avatar')?.classList,
     ).toContain('avatar-medal-gold');
     expect(
       rows[1].querySelector('app-player-avatar')?.classList,
-    ).not.toContain('avatar-medal-gold');
+    ).toContain('avatar-medal-gold');
     expect(
-      rows[2].querySelector('app-player-avatar')?.classList,
-    ).toContain('avatar-medal-silver');
+      rows[3].querySelector('app-player-avatar')?.classList,
+    ).toContain('avatar-medal-bronze');
     expect(
       rows[0]
         .querySelector<HTMLImageElement>('.avatar-layer-head')
         ?.getAttribute('src'),
     ).toBe(AVATAR_SETS.male.head.gold.imageUrl);
     expect(
-      rows[2]
+      rows[3]
         .querySelector<HTMLImageElement>('.avatar-layer-head')
         ?.getAttribute('src'),
-    ).toBe(AVATAR_SETS.male.head.silver.imageUrl);
+    ).toBe(AVATAR_SETS.male.head.bronze.imageUrl);
     expect(
       rows[0].querySelector('.player-name strong')?.classList,
     ).toContain('medal-name-gold');
     expect(
       rows[1].querySelector('.player-name strong')?.classList,
-    ).not.toContain('medal-name-gold');
+    ).toContain('medal-name-gold');
     expect(
-      rows[2].querySelector('.player-name strong')?.classList,
-    ).toContain('medal-name-silver');
+      rows[3].querySelector('.player-name strong')?.classList,
+    ).toContain('medal-name-bronze');
   });
 
   it('links every ranking row to the player detail', async () => {
@@ -126,7 +127,7 @@ describe('RankingPage', () => {
           useValue: {
             error: signal<string | null>(null),
             loading: signal(false),
-            statistics: signal([statistic]),
+            globalRanking: signal(globalRankingRows([statistic])),
             badgesFor: vi.fn().mockReturnValue([]),
             globalMedalFor,
           },

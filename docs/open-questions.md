@@ -35,9 +35,6 @@ La scelta dei pari merito è stata formulata nella domanda sulla **classifica gl
 | [PLAY-003](features/play.md) | Stato `correcting` con finale valido non accettato da `finish`. | Transizioni e riconferma UI + RPC. |
 | [PLAY-007](features/play.md) | `record_match` richiede che i partecipanti siano ancora attivi. | Risultato preservato con partecipanti disattivati dopo l'avvio. |
 | [HIST-003](features/history.md) | SQL ammette confine di dieci minuti e timestamp futuri, diversamente dal contratto approvato. | Orologio server e soglie 0/10 minuti. |
-| [RANK-002](features/rankings.md) | Numerazione progressiva senza pari merito. | Classifica competitiva con salti e non qualificati intercalati. |
-| [RANK-003](features/rankings.md) | Medaglie uniche con spareggio per ID. | Medesimi vantaggi per tutti gli ex aequo. |
-| [RANK-004](features/rankings.md) | Anteprima include giocatori sotto soglia e numeri 1/2/3 locali. | Tre qualificati, posizione ufficiale e taglio di un gruppo pari merito. |
 | [PLAYER-003](features/players.md) | Unicità colori soltanto locale, senza vincolo database. | Scritture concorrenti e consistenza della rosa. |
 | [AWARD-003](features/awards-avatars.md) | Chiave per mese+giocatore permette vincitori aggiuntivi dopo ricalcolo. | Ripetizione finalizzazione con vincitore cambiato, senza dati produttivi. |
 | [PROFILE-005](features/player-profile.md) | Miglior nemico annidato nella condizione di peggior amico. | Categorie isolate e combinazioni parziali. |

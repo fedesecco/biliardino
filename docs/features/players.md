@@ -10,15 +10,10 @@ Dipendenze: [accesso](access.md) per identità, guard e autorizzazione; [GEN-002
 
 ## PLAYER-001 — Rosa, modifica e disattivazione senza eliminazione
 
-La pagina elenca tutti i giocatori caricati, ordinati per nome, inclusi quelli inattivi. Ogni card mostra nome, avatar corrente, ELO e stato `Attivo`/`Fuori rosa`, apre il [profilo](player-profile.md) e offre la modifica. Una rosa vuota propone di creare il primo giocatore.
+Status: Superseded
+Superseded by: PLAYER-006.
 
-La creazione inizializza un giocatore attivo; solo la modifica espone il controllo dello stato attivo. Disattivare conserva identità, partite, ELO e premi: `activePlayers` filtra la selezione di gioco, mentre rosa e vista statistiche non filtrano `active`. Non è presente un'azione di eliminazione giocatore nel form o nello store. I riferimenti da `match_players` e `monthly_champions` impediscono inoltre la rimozione indiscriminata dei giocatori referenziati; questo non equivale a una funzione di eliminazione offerta dal prodotto.
-
-Code: [PlayersPage](../../apps/web/src/app/features/players/players-page.ts), `createNew`, `editPlayer`; [template](../../apps/web/src/app/features/players/players-page.html), ciclo `store.players()` e toggle; [AppStore](../../apps/web/src/app/core/app-store.service.ts), `loadPlayers`, `activePlayers`; [schema iniziale](../../supabase/migrations/202607210001_initial.sql), `players`, `match_players`; [premi persistenti](../../supabase/migrations/202608050002_monthly_elo_champions.sql), FK `monthly_champions.player_id`.
-
-Tests: `players-page.spec.ts` → `links each player card to its detail page` verifica il collegamento `/giocatore/player-one`, non la disattivazione. Gap: disattivazione/riattivazione e permanenza in statistiche/premi non hanno asserzioni dedicate nei test di pagina ispezionati.
-
-Verification: verificare il ciclo attivo → inattivo → attivo attraversando form, persistenza e selezione, senza alterare lo storico; l'intento è accettato, la prova end-to-end non eseguita.
+La precedente pagina `/giocatori` elencava tutta la rosa, inclusi gli inattivi, e offriva i punti di ingresso per creazione, profilo e modifica. La gestione contestuale sostituisce la pagina autonoma e conserva creazione, modifica e disattivazione senza eliminazione.
 
 ## PLAYER-002 — Nome normalizzato e vincoli di validità
 
@@ -28,7 +23,7 @@ Il colore inviato deve avere forma `#RRGGBB`, senza obbligo SQL di appartenenza 
 
 Confine osservato: la validazione Angular del nome non esegue `trim`; ad esempio `" a "` supera la lunghezza minima locale ma diventa `"a"` ed è rifiutato dal database. Il form non ha un validatore locale di unicità del nome; l'errore arriva dalla persistenza, non da una ricerca preventiva. Non è stata stabilita la normalizzazione di accenti o spazi interni.
 
-Code: `PlayersPage.playerForm`, `savePlayer`; `AppStore.createPlayer`, `updatePlayer`; [schema iniziale](../../supabase/migrations/202607210001_initial.sql), check `length(trim(name))`, check `avatar_color`, indice `players_name_unique`.
+Code: `PlayerForm.playerForm` e `savePlayer`; `AppStore.createPlayer` e `updatePlayer`; [schema iniziale](../../supabase/migrations/202607210001_initial.sql).
 
 Tests: i tre casi di [players-page.spec.ts](../../apps/web/src/app/features/players/players-page.spec.ts) non asseriscono questi vincoli. Gap: soglie 1/2/40/41, soli spazi, spazi esterni, nome duplicato e propagazione degli errori SQL.
 
@@ -44,7 +39,7 @@ Il proprietario richiede colori unici per **tutti** i giocatori, inclusi gli ina
 
 **Scostamento attuale:** la non duplicazione è controllata solo nel client, senza vincolo transazionale database. Due client concorrenti possono tentare la stessa tinta; l'unicità globale non è garantita. A palette esaurita `createNew` propone la prima tinta occupata e il salvataggio viene bloccato. Un colore valido già presente ma fuori palette è conservato dal form di modifica; non si amplia la palette durante l'adozione.
 
-Code: `PlayersPage.colors`, `createNew`, `colorUsedByAnother`, `chooseColor`, `savePlayer`; [template](../../apps/web/src/app/features/players/players-page.html), `.color-choice`; [migrazione colori](../../supabase/migrations/202607290004_assign_unique_pastel_player_colors.sql), assegnazione storica dei primi 20 per `created_at, id`, non vincolo di unicità permanente. `AppStore.playerColorReplacements` converte in lettura due vecchie tinte (`#e84a5f` → `#fbc4ab`, `#3279f6` → `#bde0fe`), senza riscrittura automatica del database.
+Code: `PlayerForm.colors`, `ngOnChanges`, `colorUsedByAnother`, `chooseColor` e `savePlayer`; [template](../../apps/web/src/app/features/players/players-page.html). La [migrazione colori](../../supabase/migrations/202607290004_assign_unique_pastel_player_colors.sql) assegna storicamente le tinte ai primi 20, senza vincolo di unicità. `AppStore.playerColorReplacements` converte in lettura due vecchie tinte (`#e84a5f` → `#fbc4ab`, `#3279f6` → `#bde0fe`), senza riscrivere il database.
 
 Tests: `offers twenty pastel colors and selects the first unused one` in [players-page.spec.ts](../../apps/web/src/app/features/players/players-page.spec.ts) asserisce 20 pulsanti, due disabilitati e prima tinta libera `#c7ceea`. Non copre esaurimento, concorrenza, inattivi o modifica del proprio colore.
 
@@ -54,7 +49,7 @@ Verification: casi prima tinta libera/tutte occupate, confronto case-insensitive
 
 Ogni giocatore ha un tipo `male` o `female`, presentato come `Maschio`/`Femmina`. Un nuovo form parte da `male`; la modifica ripristina il tipo corrente e lo invia insieme agli altri dati. La migrazione ha aggiunto `players.type` non nullo, con default `male`, anche per i giocatori preesistenti. Il tipo non è una composizione personalizzata dei singoli livelli: le regole di rendering e le parti condivise sono [AWARD-006](awards-avatars.md).
 
-Code: `PlayersPage.avatarTypes`, `playerForm`, `editPlayer`, `savePlayer`; `AppStore.createPlayer`, `updatePlayer`, `loadStatistics`; [202610280001_avatar_types.sql](../../supabase/migrations/202610280001_avatar_types.sql), enum `avatar_type` e vista aggiornata; [models.ts](../../apps/web/src/app/core/models.ts), `AvatarType`.
+Code: `PlayerForm.avatarTypes`, `playerForm`, `ngOnChanges` e `savePlayer`; `AppStore.createPlayer`, `updatePlayer`, `loadStatistics`; [migrazione avatar](../../supabase/migrations/202610280001_avatar_types.sql).
 
 Tests: `offers a male/female avatar type toggle` verifica due opzioni e selezione di `Femmina`; i test del rendering sono mappati a AWARD-006. Gap: nessuna asserzione del ciclo form → insert/update → rilettura del tipo salvato.
 
@@ -70,11 +65,23 @@ La creazione inserisce nome ripulito, colore e tipo; stato attivo ed ELO inizial
 
 Il form si chiude solo quando l'intera chiamata store termina senza errore. Un errore mantiene modulo e dati, mostra un messaggio locale e azzera `busy`; chiudere esplicitamente il modulo cancella l'errore. Il messaggio usa `Error.message` soltanto per istanze `Error`; altri errori, inclusi possibili oggetti del client, producono il testo generico. Se l'insert/update riesce ma la rilettura fallisce, il metodo può terminare in errore dopo aver impostato l'avviso di successo: non è documentata una transazione fra scrittura e refresh.
 
-Code: `PlayersPage.savePlayer`, `closeForm`; `AppStore.createPlayer`, `updatePlayer`, `subscribeToChanges`; [template](../../apps/web/src/app/features/players/players-page.html), `role=alert` e submit disabilitato.
+Code: `PlayerForm.savePlayer` e `dismiss`; `AppStore.createPlayer`, `updatePlayer`, `subscribeToChanges`; [template](../../apps/web/src/app/features/players/players-page.html).
 
-Tests: nessuna asserzione sul salvataggio nei test di pagina ispezionati; non attribuire al mock `createPlayer`/`updatePlayer` copertura di persistenza.
+Tests: `players-page.spec.ts` esercita salvataggio, riattivazione e mantenimento del form su errore; le scritture Supabase sono simulate.
 
 Verification: salvataggio valido, doppio invio, errore di scrittura, errore di rilettura successivo alla scrittura e mantenimento del form.
+
+## PLAYER-006 — Creazione da Gioca e modifica dal profilo
+
+Supersedes: PLAYER-001.
+
+In Gioca, durante la selezione, l'account autorizzato trova «Aggiungi giocatore» come ultima tessera, anche a rosa vuota. Non seleziona un partecipante, non ha comandi squadra e apre il form senza perdere la selezione in corso. Il nuovo giocatore nasce attivo.
+
+Nel profilo l'account autorizzato trova «Modifica»; il form precompilato si apre in una route protetta e torna al profilo dopo annullamento o salvataggio riuscito. Solo in modifica si cambia lo stato attivo. Gli inattivi sono esclusi da Gioca, ma il profilo resta raggiungibile da Classifiche e conserva partite, ELO e premi. Non c'è cancellazione. Entrambi i punti di ingresso usano lo stesso form e rispettano PLAYER-002–PLAYER-005.
+
+Code: `PlayPage`, `PlayerForm`, `PlayerEditPage`, `PlayerDetailPage`, route protetta `giocatore/:id/modifica`.
+
+Verification: selezione conservata durante la creazione, rosa vuota, modifica/riattivazione da profilo, azioni assenti in consultazione pubblica e route di modifica protetta.
 
 ## Decisioni accettate
 

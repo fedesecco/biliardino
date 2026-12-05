@@ -21,48 +21,40 @@ Tests: [ranking-page.spec.ts](../../apps/web/src/app/features/ranking/ranking-pa
 Verification: interrogare in ambiente isolato una rosa con giocatore senza partite, risultati correnti e risultati legacy, e confrontare ogni aggregato con il relativo storico.
 
 ## RANK-002 — Soglia di dieci partite e posizione globale
-Implementation: Partially implemented
-
 
 La graduatoria è ordinata per ELO numerico decrescente, senza arrotondare il valore prima del confronto. Sotto 10 partite il giocatore rimane nell'ordine ELO ma non riceve una posizione ufficiale: `—`, stato accessibile `Non classificabile`, scala di grigi e partite mancanti. Da 10 partite è qualificato. I non qualificati non consumano posizioni.
 
 **Pari merito accettato:** fra i soli qualificati, uguale ELO significa stessa posizione e stessi vantaggi; la posizione successiva salta tanti posti quanti sono gli ex aequo. Esempi: `1, 1, 3` e `1, 2, 2, 4`, non `1, 1, 2`. Un non qualificato intercalato non modifica il conteggio. L'ID crescente può stabilizzare la presentazione degli ex aequo, ma non separarne posizione o vantaggi.
 
-**Scostamento attuale:** `rankingRows` assegna numeri progressivi anche a pari ELO; `loadStatistics` ordina solo per ELO. Il test A qualificato, B con 9 partite, C qualificato verifica `1, —, 2`, ma non contiene ex aequo.
+Code: [globalRankingRows](../../apps/web/src/app/core/global-ranking.ts), `AppStore.globalRanking` e [RankingPage](../../apps/web/src/app/features/ranking/ranking-page.ts).
 
-Code: [RankingPage](../../apps/web/src/app/features/ranking/ranking-page.ts), `MINIMUM_GAMES_FOR_RANKING`, `rankingRows`; `AppStore.loadStatistics`; template `classification-progress`; [stile](../../apps/web/src/app/features/ranking/ranking-page.scss), `.ranking-row.unranked`.
-
-Tests: `keeps ELO order but numbers only classified players` controlla ordine A/B/C, `—`, classe `unranked`, messaggio per una partita mancante e numero 2 per C. Non asserisce il confine esatto 10, parità ELO o stabilità dell'ordinamento server.
-
+Tests: `ranking-page.spec.ts` esercita soglia, non qualificati intercalati, pari merito e salto delle posizioni.
 Verification: soglie 0/9/10, pari merito in prima/seconda/terza posizione, non qualificati intercalati e confronto coerente con medaglie e anteprima. Il verde del test senza parità non dimostra conformità al nuovo chiarimento.
 
-## RANK-003 — Prime tre medaglie globali
-Implementation: Partially implemented
+## RANK-003 — Pelle dell'avatar per le prime tre posizioni
 
+La posizione ufficiale [RANK-002](#rank-002--soglia-di-dieci-partite-e-posizione-globale) assegna la pelle oro alla posizione 1, argento alla 2 e bronzo alla 3, anche a pari merito. Con `1, 1, 3` due giocatori hanno la pelle oro e uno bronzo, nessuno argento. Gli inattivi restano eleggibili da dieci partite.
 
-La medaglia è determinata dalla posizione ufficiale [RANK-002](#rank-002--soglia-di-dieci-partite-e-posizione-globale): oro per posizione 1, argento per 2, bronzo per 3, a tutti gli ex aequo di quella posizione. Non deve esistere per forza una medaglia di ogni colore: con `1, 1, 3` si assegnano due ori e un bronzo, nessun argento. Gli inattivi restano eleggibili se hanno almeno dieci partite.
+È uno stato corrente della pelle, del bordo e del nome, non un trofeo. Nei riconoscimenti e nelle parti distintive si chiama «Badge di classifica» (AWARD-006/007). Il limite di tre persone nell'anteprima non limita i beneficiari.
 
-La medaglia alimenta pelle/bordo dell'avatar e colore del nome secondo [AWARD-006](awards-avatars.md). È uno stato corrente, non una coppa permanente. Tutti i consumatori e i riconoscimenti devono usare la stessa attribuzione; il limite di tre persone dell'anteprima non limita i beneficiari.
+Code: `AppStore.globalMedals` e `globalMedalFor` applicano RANK-002. Descrizioni in `GLOBAL_MEDAL_DETAILS` ([recognitions.ts](../../apps/web/src/app/core/recognitions/recognitions.ts)).
 
-**Scostamento attuale:** `AppStore.globalMedals` spezza i pareggi per ID e assegna un solo oro, argento e bronzo ai primi tre. Non realizza i vantaggi condivisi richiesti dal proprietario.
-
-Code: `AppStore.globalMedals`, `MINIMUM_GAMES_FOR_GLOBAL_RANKING`, `globalMedalFor`; [RankingPage/template](../../apps/web/src/app/features/ranking/ranking-page.html). Descrizioni in `GLOBAL_MEDAL_DETAILS` ([recognitions.ts](../../apps/web/src/app/core/recognitions/recognitions.ts)).
-
-Tests: `keeps ELO order but numbers only classified players` controlla classi e testa oro/argento con **`globalMedalFor` simulato**, quindi non copre il calcolo reale `AppStore.globalMedals`. `links every ranking row to the player detail` controlla il link e assenza di `.monthly-cup`. Gap: soglia, spareggio per ID, meno di tre qualificati e inattivi nel computed reale.
+Tests: `app-store-live.spec.ts` esercita le medaglie con pari ELO, diverso numero di partite e soglia.
 
 Verification: verificare il computed e un consumatore reale su parità e soglie, non soltanto un mock che restituisce già il colore atteso.
 
 ## RANK-004 — Due card espandibili e anteprime
-Implementation: Partially implemented
-
 
 `/classifiche` presenta due card, globale e mensile, inizialmente chiuse e apribili/chiudibili indipendentemente nella stessa pagina, senza navigazione. Quando una card è aperta la sua anteprima scompare e compare la graduatoria completa; la card opposta mantiene il proprio stato. Trigger, regioni e pannelli usano `aria-expanded`, `aria-controls`, `aria-hidden` e `inert` per i contenuti chiusi.
 
 L'anteprima globale mostra **soltanto i primi tre giocatori qualificati**, non le prime tre posizioni complete: il proprietario ha scelto di troncare a tre persone anche se un gruppo di ex aequo prosegue. Le posizioni e i vantaggi mostrati restano quelli ufficiali RANK-002/RANK-003 (ad esempio 1, 1, 3), non il numero della card. Per stabilizzare il taglio di un pareggio si usa ID crescente, senza cambiare il pari merito. Le righe complete aprono il profilo; le anteprime appartengono al pulsante di espansione, non sono link individuali.
 
-**Scostamento attuale:** `globalLeaders` prende i primi tre elementi di `statistics` anche sotto dieci partite, con numeri 1/2/3. Il contratto di anteprima qualificata e coerente è parzialmente implementato.
+I titoli sono «Classifica globale» e «Classifica mensile». Su mobile, quando una card è aperta, l'intestazione con i suoi comandi resta in cima durante lo scorrimento della card e lascia il posto alla successiva.
 
-La card mensile mostra il premio sopra l'anteprima. Le anteprime mensili sono i primi tre risultati del mese ordinati per `rank`, non i primi tre ELO globali. La graduatoria completa mensile contiene link al profilo. Vengono mostrate indicazioni distinte se non esistono statistiche globali o risultati mensili; durante il caricamento compare il blocco di caricamento e gli errori dello store sono visibili.
+Non ci sono immagini dei trofei nelle card. L'icona dorata della globale, accanto al filtro, apre un unico dialog con le tre opere annuali ingrandite, non interattive, e il conto alla rovescia condiviso. L'icona è visibile tutto l'anno se esistono opere registrate per l'anno corrente di Roma (GEN-001). I trofei assegnati negli anni precedenti rimangono in vetrina e nelle bacheche (AWARD-009/010).
+
+L'icona dorata della mensile apre il trofeo del mese in qualunque giorno, usando la coppa segnaposto se manca l'illustrazione (AWARD-004). Le icone non espandono né chiudono la classifica. Il dettaglio mostra l'opera grande e il conto alla rovescia previsto: per il mensile, il primo del mese seguente alle 03:05 UTC secondo lo schedule GMT verificato; per l'annuale, la mezzanotte di Roma prevista da AWARD-010. Scaduto il timer, il dettaglio distingue un trofeo assegnato da un'assegnazione non pubblicata.
+Il dialog si chiude cliccando sullo sfondo esterno o premendo `Escape` e non mostra un pulsante di chiusura.
 
 Code: [AnalyticsPage](../../apps/web/src/app/features/analytics/analytics-page.ts), `globalLeaders`, `globalRankingOpen`, `monthlyRankingOpen`, `monthlyStandings`, `monthlyLeaders`; [template](../../apps/web/src/app/features/analytics/analytics-page.html), card, `app-ranking-page [embedded]`, pannelli.
 
@@ -72,6 +64,8 @@ Tests: [analytics-page.spec.ts](../../apps/web/src/app/features/analytics/analyt
 - `opens and closes the complete global ranking without navigating`: toggle, link al profilo, anteprima rimossa/ripristinata e URL immutato.
 - `opens and closes the monthly ranking without navigating`: due righe mensili e toggle senza navigazione.
 - `previews the first three monthly standings rather than the global ELO order`: ordine mensile separato dal globale e anteprima arrotondata all'intero.
+
+- [trophies.spec.ts](../../apps/web-e2e/src/trophies.spec.ts) verifica il dialog annuale con tre medaglie non interattive, un solo timer e chiusura dal backdrop.
 
 Gap: anteprima globale con meno di dieci partite, tastiera/focus dei pannelli, stati vuoti/errori e comportamento su aggiornamenti realtime mentre una card è aperta.
 
@@ -95,9 +89,16 @@ Tests: `previews the first three monthly standings rather than the global ELO or
 
 Verification: integrazione SQL/client con timestamp al confine del mese, parità del saldo, inattivi e aggiornamento della pagina a cavallo del mese; non inferire esito dall'helper del calendario isolato.
 
-## Decisioni accettate e scostamenti
 
-Il proprietario richiede pari merito globale con salto delle posizioni e stessi vantaggi; anteprima soltanto dei qualificati, limitata a tre persone anche se tronca un gruppo. RANK-002, RANK-003 e RANK-004 espongono lo scarto dal codice, senza modificarlo.
+## RANK-006 — Filtro dei non qualificati nella classifica globale
+
+Accanto al titolo della classifica globale, un controllo con icona consente di nascondere e ripristinare chi non ha raggiunto dieci partite. All'apertura della pagina il filtro è attivo e questi giocatori sono nascosti nell'elenco completo; l'utente può disattivarlo per mostrarli. Il controllo non apre né chiude la card, non cambia posizioni, riconoscimenti o classifica mensile, e comunica lo stato anche senza affidarsi al colore.
+
+Verification: passaggio tra lista completa e soli qualificati, soglia 9/10, assenza di qualificati e indipendenza dall'espansione.
+
+## Decisioni accettate
+
+Il pari merito globale condivide posizione e vantaggi. L'anteprima mostra solo qualificati e si limita a tre persone anche se tronca un gruppo.
 
 Restano confermati inattivi inclusi, soglia dieci solo globale, classifica mensile per saldo senza soglia e **posizioni mensili uniche** con spareggio per ID. Il chiarimento dei pari merito riguarda la classifica globale, non introduce co-vincitori mensili. Nessuna garanzia di aggiornamento esatto a mezzanotte è dedotta dalla presenza di Realtime.
 

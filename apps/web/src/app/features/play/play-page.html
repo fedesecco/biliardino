@@ -271,18 +271,15 @@
     </div>
   </header>
 
-  @if (store.loading()) {
-  <div class="players-grid" aria-label="Caricamento giocatori">
-    @for (item of [1, 2, 3, 4, 5, 6]; track item) {
-    <div class="player-card skeleton"></div>
-    }
-  </div>
-  } @else if (store.activePlayers().length === 0) {
-  <div class="empty-state">
-    Accedi con l'account condiviso per aggiungerli dalla pagina Giocatori.
-  </div>
+  @if (!auth.companyUser() && !store.loading() && !store.activePlayers().length) {
+  <div class="empty-state">Non ci sono giocatori attivi.</div>
   } @else {
-  <div class="players-grid">
+  <div class="players-grid" [attr.aria-busy]="store.loading()">
+    @if (store.loading()) {
+    @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+    <div class="player-card skeleton" aria-hidden="true"></div>
+    }
+    } @else {
     @for (player of store.activePlayers(); track player.id) {
     @let excludedCount = auth.companyUser() ? (store.drawExclusions().get(player.id) ?? 0) : 0;
     <article
@@ -357,6 +354,20 @@
       </div>
     </article>
     }
+    }
+    @if (auth.companyUser()) {
+    <button
+      #addPlayer
+      class="player-card add-player-card"
+      type="button"
+      aria-haspopup="dialog"
+      [disabled]="!canSelect() || store.loading()"
+      (click)="openPlayerForm(addPlayer)"
+    >
+      <span class="add-player-icon" aria-hidden="true">+</span>
+      Aggiungi giocatore
+    </button>
+    }
   </div>
   }
 
@@ -385,4 +396,18 @@
   </div>
   </ng-template>
 </section>
+}
+
+@let formTrigger = playerFormTrigger();
+@if (auth.companyUser() && !draft()) {
+<dialog
+  #playerDialog
+  class="player-dialog"
+  aria-labelledby="player-form-title"
+  (cancel)="$event.preventDefault(); playerForm()?.dismiss()"
+>
+  @if (formTrigger) {
+  <app-player-form [player]="null" (dismissed)="closePlayerForm(playerDialog)" />
+  }
+</dialog>
 }

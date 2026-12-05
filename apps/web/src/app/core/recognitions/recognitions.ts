@@ -4,7 +4,6 @@ import { AVATAR_SETS } from '../avatar-assets/avatar-assets';
 
 export interface GlobalMedalDetails {
   label: string;
-  alt: string;
   description: string;
 }
 
@@ -14,18 +13,15 @@ export const GLOBAL_MEDAL_DETAILS: Record<
 > = {
   gold: {
     label: 'Oro in classifica',
-    alt: 'Medaglia di classifica oro per il primo posto nella classifica globale',
-    description: 'Medaglia di classifica: primo posto globale',
+    description: 'Badge di classifica: primo posto globale',
   },
   silver: {
     label: 'Argento in classifica',
-    alt: 'Medaglia di classifica argento per il secondo posto nella classifica globale',
-    description: 'Medaglia di classifica: secondo posto globale',
+    description: 'Badge di classifica: secondo posto globale',
   },
   bronze: {
     label: 'Bronzo in classifica',
-    alt: 'Medaglia di classifica bronzo per il terzo posto nella classifica globale',
-    description: 'Medaglia di classifica: terzo posto globale',
+    description: 'Badge di classifica: terzo posto globale',
   },
 };
 
@@ -52,7 +48,7 @@ export function recognitionDialogTitle(
   recognition: Pick<NewRecognition, 'kind' | 'playerName'>,
 ): string {
   if (recognition.kind === 'global-medal') {
-    return `Nuova medaglia di classifica per ${recognition.playerName}!`;
+    return `Nuovo badge di classifica per ${recognition.playerName}!`;
   }
 
   return `Nuovo badge ${BADGE_DIALOG_NAMES[recognition.kind]} per ${recognition.playerName}!`;

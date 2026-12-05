@@ -9,12 +9,16 @@ const repoRoot = path.resolve(args.get('repo-root') ?? process.cwd());
 const sourceArgument = args.get('source');
 const month = args.get('month');
 
-if (!sourceArgument || !month) {
-  fail('Usage: npm run badge:prepare -- --source <image> --month YYYY-MM');
-}
+const asset = args.get('asset');
 
-if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+if (!sourceArgument || Boolean(month) === Boolean(asset)) {
+  fail('Usage: npm run badge:prepare -- --source <image> (--month YYYY-MM | --asset podium-YYYY-P | --asset legacy-paper)');
+}
+if (month && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
   fail(`Invalid month "${month}". Use YYYY-MM.`);
+}
+if (asset && !/^(?:podium-\d{4}-[1-3]|legacy-paper)$/.test(asset)) {
+  fail(`Invalid asset "${asset}". Use podium-YYYY-P or legacy-paper.`);
 }
 
 const sourcePath = path.resolve(sourceArgument);
@@ -28,30 +32,35 @@ const registryPath = path.join(
   'core',
   'trophy-artwork.ts',
 );
-const registryKey = `${month}-01`;
-
-await assertSource(sourcePath);
+const basename = month ?? asset;
+const transparent = { r: 0, g: 0, b: 0, alpha: 0 };
+const { data, info, bounds } = await readArtwork(sourcePath);
 await fs.mkdir(outputDirectory, { recursive: true });
 
 for (const size of [1024, 256]) {
-  const outputPath = path.join(outputDirectory, `${month}-${size}.webp`);
-  await sharp(sourcePath)
-    .resize(size, size, {
-      fit: 'contain',
-      background: { r: 0, g: 0, b: 0, alpha: 0 },
-    })
+  const outputPath = path.join(outputDirectory, `${basename}-${size}.webp`);
+  const padding = Math.round(size * 0.08);
+  const innerSize = size - 2 * padding;
+  await sharp(data, { raw: info })
+    .extract(bounds)
+    .resize(innerSize, innerSize, { fit: 'contain', background: transparent })
+    .extend({ top: padding, bottom: padding, left: padding, right: padding, background: transparent })
     .webp({ alphaQuality: 100, effort: 5, quality: 90 })
     .toFile(outputPath);
   console.log(`Wrote ${path.relative(repoRoot, outputPath)}`);
 }
 
-await registerArtwork(registryPath, registryKey, month);
-console.log(`Registered ${registryKey} in ${path.relative(repoRoot, registryPath)}`);
+if (month) {
+  await registerArtwork(registryPath, `${month}-01`, month);
+  console.log(`Registered ${month}-01 in ${path.relative(repoRoot, registryPath)}`);
+}
 
-async function assertSource(source) {
+async function readArtwork(source) {
+  let input;
   let metadata;
   try {
-    metadata = await sharp(source).metadata();
+    input = sharp(await fs.readFile(source));
+    metadata = await input.metadata();
   } catch (error) {
     fail(`Cannot read image "${source}": ${error.message}`);
   }
@@ -74,7 +83,7 @@ async function assertSource(source) {
     fail('Image must contain an alpha channel for transparent artwork.');
   }
 
-  const { data, info } = await sharp(source)
+  const { data, info } = await input
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
@@ -89,19 +98,25 @@ async function assertSource(source) {
     fail('All four image corners must be fully transparent.');
   }
 
-  let transparentPixels = 0;
-  for (let offset = 3; offset < data.length; offset += info.channels) {
-    if (data[offset] < 255) {
-      transparentPixels += 1;
+  let left = width;
+  let top = height;
+  let right = -1;
+  let bottom = -1;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (alphaAt(x, y) < 128) continue;
+      left = Math.min(left, x);
+      top = Math.min(top, y);
+      right = Math.max(right, x);
+      bottom = y;
     }
   }
-  if (transparentPixels === 0) {
-    fail('Image has an alpha channel but no transparent pixels.');
+  if (right < 0) {
+    fail('Image has no artwork with at least 50% opacity.');
   }
 
-  console.log(
-    `Validated ${path.basename(source)} (${width}×${height}, ${metadata.format}, alpha)`,
-  );
+  console.log(`Validated ${path.basename(source)} (${width}×${height}, ${metadata.format}, alpha)`);
+  return { data, info, bounds: { left, top, width: right - left + 1, height: bottom - top + 1 } };
 }
 
 async function registerArtwork(registryFile, key, monthKey) {

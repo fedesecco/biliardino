@@ -108,7 +108,7 @@ describe('recognitions', () => {
         kind: 'global-medal',
         playerName: 'Mario Rossi',
       }),
-    ).toBe('Nuova medaglia di classifica per Mario Rossi!');
+    ).toBe('Nuovo badge di classifica per Mario Rossi!');
     expect(
       recognitionDialogTitle({
         kind: 'monthly-champion',

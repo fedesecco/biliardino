@@ -1,5 +1,16 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, inject, signal, type TemplateRef, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  linkedSignal,
+  signal,
+  type TemplateRef,
+  viewChild,
+} from '@angular/core';
 import { AppStore } from '../../core/app-store.service';
 import type {
   SelectionMode,
@@ -8,6 +19,7 @@ import type {
 } from '../../core/models';
 import { PlayerAvatar } from '../../core/player-avatar/player-avatar';
 import { SupabaseService } from '../../core/supabase.service';
+import { PlayerForm } from '../players/players-page';
 
 interface EloPreviewRange {
   min: number;
@@ -27,7 +39,7 @@ const MAXIMUM_MARGIN_MULTIPLIER = Math.min(
 
 @Component({
   selector: 'app-play-page',
-  imports: [DecimalPipe, PlayerAvatar],
+  imports: [DecimalPipe, PlayerAvatar, PlayerForm],
   templateUrl: './play-page.html',
   styleUrl: './play-page.scss',
 })
@@ -42,6 +54,14 @@ export class PlayPage {
   protected readonly confirming = this.store.playConfirming;
   protected readonly busy = signal(false);
   protected readonly localError = signal<string | null>(null);
+  private readonly injector = inject(Injector);
+  private readonly playerDialog =
+    viewChild<ElementRef<HTMLDialogElement>>('playerDialog');
+  protected readonly playerForm = viewChild(PlayerForm);
+  protected readonly playerFormTrigger = linkedSignal({
+    source: () => this.auth.companyUser() && this.draft() === null,
+    computation: (): HTMLButtonElement | null => null,
+  });
   protected readonly canSelect = computed(
     () => this.auth.companyUser() && !this.busy(),
   );
@@ -90,6 +110,20 @@ export class PlayPage {
       },
     };
   });
+
+  protected openPlayerForm(trigger: HTMLButtonElement): void {
+    this.playerFormTrigger.set(trigger);
+    afterNextRender(
+      { write: () => this.playerDialog()?.nativeElement.showModal() },
+      { injector: this.injector },
+    );
+  }
+
+  protected closePlayerForm(dialog: HTMLDialogElement): void {
+    dialog.close();
+    this.playerFormTrigger()?.focus();
+    this.playerFormTrigger.set(null);
+  }
 
   protected toggleAny(playerId: string): void {
     if (!this.canSelect()) {

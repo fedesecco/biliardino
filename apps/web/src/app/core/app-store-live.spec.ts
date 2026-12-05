@@ -121,6 +121,23 @@ function setup(authorized = true) {
 }
 
 describe('AppStore shared game synchronization', () => {
+  it('RANK-003: awards the same skin medal to equal ELOs, excluding players below ten games', async () => {
+    const { store } = setup(false);
+    await vi.waitFor(() => expect(store.loading()).toBe(false));
+    const numbers = { wins: 5, losses: 5, goals_for: 30, goals_against: 30, goal_diff: 0, win_rate: 50 };
+    store.statistics.set([
+      { ...players[0], ...numbers, current_elo: 1300, games: 9 },
+      { ...players[1], ...numbers, current_elo: 1200, games: 10 },
+      { ...players[2], ...numbers, current_elo: 1200, games: 30 },
+      { ...players[3], ...numbers, current_elo: 1199, games: 10 },
+      { ...players[4], ...numbers, current_elo: 1198, games: 10 },
+    ]);
+
+    expect(players.map(({ id }) => store.globalMedalFor(id))).toEqual([
+      null, 'gold', 'gold', 'bronze', null,
+    ]);
+  });
+
   it('does not read or subscribe to a game while logged out, including reconnect events', async () => {
     const { store, companyUser, playSubscriptions, readSnapshot, status } = setup(false);
     await store.retryPlaySync();

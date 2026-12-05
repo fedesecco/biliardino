@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.10.0]
+
+### Features
+
+- **Uniformata la terminologia**:
+  - La sezione classifiche contiene **Classifica annuale** e **Classifica mensile**.
+  - **Trofeo** indica un premio permanente.
+  - **Badge** indica uno stato temporaneo.
+- **Classifica annuale**: aggiunto un trofeo per la classifica.
+- **Classifica annuale**: aggiunto un pulsante per vedere il trofeo della classifica.
+- **Classifica annuale**: aggiunto un pulsante per nascondere/mostrare i giocatori con meno di 10 partite giocate.
+- **Classifica mensile**: aggiunto un pulsante per vedere il trofeo della classifica, al posto di essere sempre visibile.
+- **Changelog:** aggiunto indicatore quando c'è un changelog non ancora letto.
+- **Trofei**: nuova sezione. Contiene l'elenco di tutti i trofei distribuiti fino ad ora.
+
+### Changes
+
+- **Giocatori:** sezione rimossa. Per aggiungere un giocatore, ora c'è un tasto in fondo alla selezione giocatori. Per modificarlo, c'è un'icona matita nella vista del giocatore (entrambe le azioni richiedono login).
+
+### Bugfixes
+
+- **Classifica globale:** a pari ELO i giocatori qualificati condividono posizione e colore della pelle dell’avatar.
+
 ## [1.9.0]
 
 ### Features

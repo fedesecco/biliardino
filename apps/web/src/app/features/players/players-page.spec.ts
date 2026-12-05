@@ -1,38 +1,57 @@
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { assert } from 'vitest';
 import { AppStore } from '../../core/app-store.service';
 import type { Player } from '../../core/models';
-import { PlayersPage } from './players-page';
+import { SupabaseService } from '../../core/supabase.service';
+import { PlayerEditPage, PlayerForm } from './players-page';
 
-const players = signal<Player[]>([
-  player('player-one', 'Player One', '#a8e6cf'),
+const initialPlayers = [
+  {
+    ...player('player-one', 'Player One', '#A8E6CF'),
+    type: 'female',
+    active: false,
+  } satisfies Player,
   player('player-two', 'Player Two', '#ffd3a5'),
-]);
+];
+const players = signal<Player[]>([]);
+const companyUser = signal(true);
 
 const store = {
   players,
-  badgesFor: vi.fn().mockReturnValue([]),
-  globalMedalFor: vi.fn().mockReturnValue(null),
-  createPlayer: vi.fn(),
-  updatePlayer: vi.fn(),
+  loading: signal(false),
+  error: signal<string | null>(null),
+  createPlayer: vi.fn<AppStore['createPlayer']>(),
+  updatePlayer: vi.fn<AppStore['updatePlayer']>(),
 };
 
-describe('PlayersPage', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [PlayersPage],
-      providers: [provideRouter([]), { provide: AppStore, useValue: store }],
-    }).compileComponents();
-  });
+@Component({ template: '<h1>Profilo</h1>' })
+class ProfilePage {}
 
-  it('offers twenty pastel colors and selects the first unused one', () => {
-    const fixture = TestBed.createComponent(PlayersPage);
-    fixture.detectChanges();
-    const addButton = fixture.nativeElement.querySelector(
-      '.add-button',
-    ) as HTMLButtonElement;
-    addButton.click();
+beforeEach(async () => {
+  players.set(initialPlayers);
+  companyUser.set(true);
+  store.loading.set(false);
+  store.createPlayer.mockReset().mockResolvedValue(undefined);
+  store.updatePlayer.mockReset().mockResolvedValue(undefined);
+  await TestBed.configureTestingModule({
+    providers: [
+      provideRouter([
+        { path: 'giocatore/:id/modifica', component: PlayerEditPage },
+        { path: 'giocatore/:id', component: ProfilePage },
+      ]),
+      { provide: AppStore, useValue: store },
+      { provide: SupabaseService, useValue: { companyUser } },
+    ],
+  }).compileComponents();
+});
+
+describe('PlayerForm', () => {
+  it('PLAYER-003: offers twenty pastel colors and selects the first unused one, reserving inactive colors', () => {
+    const fixture = TestBed.createComponent(PlayerForm);
+    fixture.componentRef.setInput('player', null);
     fixture.detectChanges();
 
     const colorButtons = fixture.nativeElement.querySelectorAll(
@@ -51,11 +70,11 @@ describe('PlayersPage', () => {
     );
   });
 
-  it('offers a male/female avatar type toggle', () => {
-    const fixture = TestBed.createComponent(PlayersPage);
+  it('PLAYER-004: saves the selected avatar type when creating a player', async () => {
+    const fixture = TestBed.createComponent(PlayerForm);
+    fixture.componentRef.setInput('player', null);
     fixture.detectChanges();
-    (fixture.nativeElement.querySelector('.add-button') as HTMLButtonElement).click();
-    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
 
     const options = fixture.nativeElement.querySelectorAll(
       '.type-choice',
@@ -69,21 +88,106 @@ describe('PlayersPage', () => {
       'Maschio',
       'Femmina',
     ]);
+    expect(root.querySelector('input[type="checkbox"]')).toBeNull();
+    const name = root.querySelector<HTMLInputElement>('#player-name');
+    assert(name);
+    name.value = 'Nuovo Giocatore';
+    name.dispatchEvent(new Event('input'));
     femaleOption.click();
     fixture.detectChanges();
 
-    expect(femaleOption.checked).toBe(true);
+    root.querySelector<HTMLButtonElement>('button[type="submit"]')?.click();
+    await fixture.whenStable();
+
+    expect(store.createPlayer).toHaveBeenCalledExactlyOnceWith(
+      'Nuovo Giocatore',
+      '#c7ceea',
+      'female',
+    );
+  });
+});
+
+describe('PlayerEditPage', () => {
+  it('AUTH-003: closes the editor when the session loses authorization', async () => {
+    const harness = await RouterTestingHarness.create('/giocatore/player-one/modifica');
+    expect(harness.routeNativeElement?.querySelector('form')).not.toBeNull();
+
+    companyUser.set(false);
+    harness.detectChanges();
+
+    expect(harness.routeNativeElement?.querySelector('form')).toBeNull();
+    expect(harness.routeNativeElement?.textContent).toContain("Accedi con l'account condiviso");
   });
 
-  it('links each player card to its detail page', () => {
-    const fixture = TestBed.createComponent(PlayersPage);
-    fixture.detectChanges();
-    const links = fixture.nativeElement.querySelectorAll(
-      '.player-link',
-    ) as NodeListOf<HTMLAnchorElement>;
+  it('PLAYER-006: returns to the matching profile on dismissal without saving', async () => {
+    const harness = await RouterTestingHarness.create(
+      '/giocatore/player-two/modifica',
+    );
+    harness.routeNativeElement
+      ?.querySelector<HTMLButtonElement>('[aria-label="Chiudi modulo"]')?.click();
+    await harness.fixture.whenStable();
 
-    expect(links).toHaveLength(2);
-    expect(links[0].getAttribute('href')).toBe('/giocatore/player-one');
+    expect(TestBed.inject(Router).url).toBe('/giocatore/player-two');
+    expect(store.updatePlayer).not.toHaveBeenCalled();
+  });
+
+  it('PLAYER-005, PLAYER-006: lets an inactive player be reactivated after a failed save without losing the draft', async () => {
+    players.set([]);
+    store.loading.set(true);
+    const editUrl = '/giocatore/player-one/modifica';
+    const harness = await RouterTestingHarness.create(editUrl);
+    const root = harness.routeNativeElement;
+    assert(root);
+    const router = TestBed.inject(Router);
+
+    expect(root.querySelector('[role="status"]')).not.toBeNull();
+    expect(root.querySelector('form')).toBeNull();
+
+    players.set(initialPlayers);
+    store.loading.set(false);
+    harness.detectChanges();
+
+    const name = root.querySelector<HTMLInputElement>('#player-name');
+    const active = root.querySelector<HTMLInputElement>('input[type="checkbox"]');
+    const submit = root.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const ownColor = root.querySelector<HTMLButtonElement>(
+      '[aria-label="Scegli colore #a8e6cf"]',
+    );
+    assert(name && active && submit && ownColor);
+    expect(name.value).toBe('Player One');
+    expect(active.checked).toBe(false);
+    expect(ownColor.disabled).toBe(false);
+    expect(ownColor.getAttribute('aria-pressed')).toBe('true');
+
+    name.value = 'Nuovo Nome';
+    name.dispatchEvent(new Event('input'));
+    active.click();
+    players.set(initialPlayers.map((player) => ({ ...player })));
+    harness.detectChanges();
+
+    store.updatePlayer.mockRejectedValueOnce(new Error('Nome già utilizzato.'));
+    submit.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    expect(router.url).toBe(editUrl);
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain(
+      'Nome già utilizzato.',
+    );
+    expect(name.value).toBe('Nuovo Nome');
+    expect(active.checked).toBe(true);
+
+    submit.click();
+    await harness.fixture.whenStable();
+
+    expect(store.updatePlayer).toHaveBeenCalledTimes(2);
+    expect(store.updatePlayer).toHaveBeenLastCalledWith('player-one', {
+      name: 'Nuovo Nome',
+      avatar_color: '#A8E6CF',
+      type: 'female',
+      active: true,
+    });
+    expect(router.url).toBe('/giocatore/player-one');
   });
 });
 

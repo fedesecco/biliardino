@@ -25,8 +25,9 @@ I percorsi client sono relativi a `apps/web/src/app/`. Sono stati individuati 13
 | [features/history/history-page.spec.ts](../apps/web/src/app/features/history/history-page.spec.ts) | HIST-001, HIST-002, HIST-003 | Filtro mock, avatar/link correnti, visibilità a 5/11 minuti e conferma; non soglie esatte, paginazione reale, eliminazione o replay SQL. |
 | [features/play/play-page.spec.ts](../apps/web/src/app/features/play/play-page.spec.ts) | PLAY, PICK-001, ELO-004, AWARD-006 | Selezione/rendering/errori, comandi pendenti, conservazione dati e anteprima numerica con store simulato; non algoritmo di estrazione o transizioni PostgreSQL. |
 | [features/player-detail/player-detail-page.spec.ts](../apps/web/src/app/features/player-detail/player-detail-page.spec.ts) | PROFILE-001–PROFILE-005, AWARD-004, AWARD-006 | Profilo, bacheca, cinque risultati, quattro rapporti forniti e cambio ID; non SQL, dialog trofeo, gare asincrone o categorie parziali. |
-| [features/players/players-page.spec.ts](../apps/web/src/app/features/players/players-page.spec.ts) | PLAYER-001, PLAYER-003, PLAYER-004 | Link, venti colori/primo libero, tipo; non persistenza, unicità concorrente o esaurimento palette. |
-| [features/ranking/ranking-page.spec.ts](../apps/web/src/app/features/ranking/ranking-page.spec.ts) | RANK-001, RANK-002, RANK-003 | Numerazione dei qualificati con dati forniti, stile e link; medaglie simulate, nessun pari merito o aggregato SQL. |
+| [features/players/players-page.spec.ts](../apps/web/src/app/features/players/players-page.spec.ts) | PLAYER-003/004/005/006 | Form condiviso, colori, tipo, riattivazione e salvataggio fallito; persistenza simulata. |
+| [features/ranking/ranking-page.spec.ts](../apps/web/src/app/features/ranking/ranking-page.spec.ts) | RANK-001/002/006 | Qualificati, pari merito e salti di posizione; nessuna verifica dell'aggregato SQL. |
+| [web-e2e/src/trophies.spec.ts](../apps/web-e2e/src/trophies.spec.ts) | AWARD-009/010, AUTH-003, RANK-004/006 | Vetrina su due larghezze mobile, vincitore e profilo, dialog annuale con tre medaglie, chiusura dal backdrop e filtro ranking con backend simulato. |
 | [web-e2e/src/example.spec.ts](../apps/web-e2e/src/example.spec.ts) | AUTH-002 | Browser login con email fissa, minimo password e risposta Auth simulata; non autenticazione reale, policy o partita. |
 
 Gli ID nei documenti collegano i casi già esistenti senza rinominarli soltanto per adottare il metodo. Quando un test viene modificato sostanzialmente, aggiungere l'ID nel nome o nei metadati. Non introdurre un test per ogni riga di documentazione né eliminare prove utili solo perché non hanno ancora un ID.
@@ -68,12 +69,17 @@ Non serve aggiungere un runtime o un framework per SpecLedger. Le future prove d
 - Smoke mobile Chromium (Pixel 7, backend simulato): login senza seconda lettura della rosa, badge senza sovrapposizione ai pulsanti, scambio, riestrazione, scomparsa dei comandi dopo un gol e ritorno ai cinque candidati alla conferma.
 - PICK-007: i 32 test mirati passano con il contratto separato. Smoke PostgreSQL isolato con bonus 0/1 e permessi, confronto delle due viste su Supabase e smoke Chromium mobile con 0 esclusioni + bonus (nessun badge) e 12 esclusioni + bonus (badge 12 accanto all'avatar, nessuna lettura rosa extra).
 
+## Release 1.10.0 — Trofei, gestione contestuale e classifica globale
+
+- Test mirati Nx per shell, store, classifiche, profilo, gioco, form e avatar. Browser mobile Chromium con backend simulato per vetrina a 320/393 px, navigazione pubblica e controllo account.
+- AWARD-010, PostgreSQL isolato (PGlite): cutoff Roma esclusivo, soglia 9/10, spareggio per partite, ex aequo 1/1/3, partite successive escluse, premi invariati dopo cambio dei risultati, privilegi anonimi, caso senza qualificati e rimozione dello schedule. Il controllo esegue il comando del job simulando l'orologio e il catalogo cron.
+- Supabase: migrazione applicata; verificati job attivo in GMT, premi non ancora assegnati, lettura pubblica con RLS, scrittura client non consentita e pubblicazione Realtime. Il run effettivo alla scadenza non è ancora osservabile.
+
 ## Ordine del lavoro di conformità, distinto dall'adozione conclusa
 
 1. Contratti a rischio di perdita risultato o inconsistenza: PLAY-003/PLAY-007 e HIST-003, con controlli RPC/transazioni e superficie reale.
-2. Coerenza delle classifiche e dei vantaggi: RANK-002/RANK-003/RANK-004, con pari merito, soglia e taglio dell'anteprima.
-3. Vincoli condivisi di persistenza: PLAYER-003 e AWARD-003; prima di eventuali correzioni dati, ispezionare e chiedere decisioni sui casi storici reali.
-4. Categorie parziali nel profilo: PROFILE-005; verificare i rapporti indipendentemente e le risposte asincrone.
-5. Rafforzare la baseline esistente per formule/replay/import, paginazione e permessi, poi smoke reale di conferma e recupero fra due browser.
+2. Vincoli condivisi di persistenza: PLAYER-003 e AWARD-003; prima di eventuali correzioni dati, ispezionare e chiedere decisioni sui casi storici reali.
+3. Categorie parziali nel profilo: PROFILE-005; verificare i rapporti indipendentemente e le risposte asincrone.
+4. Rafforzare la baseline esistente per formule/replay/import, paginazione e permessi, poi smoke reale di conferma e recupero fra due browser.
 
 Questo elenco non è autorizzazione a implementare tutto insieme: delimita gli scostamenti scoperti e i test mancanti. L'adozione documentale non viene presentata come piena conformità funzionale.

@@ -1,11 +1,11 @@
 ---
 name: monthly-badge-artwork
-description: "Validate, optimize, register, and verify a new monthly badge artwork. USE WHEN a user provides a candidate image for a monthly badge or asks to add/update a monthly trophy image in the app."
+description: "Validate, normalize, optimize, and verify trophy artwork. USE WHEN the user provides a monthly or annual trophy image, including images in raw/, or asks to add or update one."
 ---
 
 # Monthly Badge Artwork
 
-Use this skill whenever a new monthly badge image must be added to the Biliardino app.
+Use this skill for every new or replacement monthly or annual trophy artwork. Always normalize candidates from `raw/` with the helper; never copy them directly into app assets.
 
 ## Required workflow
 
@@ -18,10 +18,14 @@ Use the fast path for a normal artwork-only addition: the candidate, generated W
    npm run badge:prepare -- --source "<path-to-image>" --month YYYY-MM
    ```
 
-3. The helper validates the source, writes both optimized WebP variants, and registers the month:
+   For an annual podium image, use `npm run badge:prepare -- --source "<path-to-image>" --asset podium-YYYY-P` (`P` is 1, 2, or 3). This prepares artwork only; it does not register a new annual award or change its assignment.
+
+3. The helper validates the source, trims to the visible silhouette (pixels with at least 50% opacity), and centers the artwork without distortion (longest side: about 84% of the square). It generates both optimized WebP variants and, for monthly artwork, registers the month:
    - `apps/web/public/trophies/YYYY-MM-1024.webp` for the hero artwork;
    - `apps/web/public/trophies/YYYY-MM-256.webp` for thumbnails;
    - `TROPHY_IMAGE_BY_MONTH` in `apps/web/src/app/core/trophy-artwork.ts`.
+
+   For annual artwork, the files are `podium-YYYY-P-1024.webp` and `podium-YYYY-P-256.webp`; the monthly registry is not touched.
 
    It is idempotent: rerunning it for an already registered month does not duplicate the registry entry.
 4. Before running checks, inspect existing specs for fixtures that intentionally use the new month as an unregistered month. Move those fixtures to the next unregistered month; otherwise the expected fallback test will fail after a valid registration.
@@ -55,7 +59,7 @@ Do not replace the legacy fallback artwork. Unknown months must continue to use 
 
 ## Delivery checklist
 
-- [ ] Candidate passes validation.
+- [ ] Candidate passes validation and both sizes have the same normalized framing.
 - [ ] Hero and thumbnail WebP files exist under `apps/web/public/trophies`.
 - [ ] Registry contains exactly one entry for the month.
 - [ ] Monthly-card and trophy-board specs cover the registered hero and thumbnail paths.

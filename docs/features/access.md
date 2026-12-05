@@ -23,7 +23,7 @@ Verification: login fallito, logout e ripristino/refresh sessione richiedono ult
 
 ## AUTH-003 — Lettura pubblica e route riservata
 
-Giocatori, statistiche, classifiche, premi persistenti, profili e storico sono consultabili senza autenticazione. La gestione `/giocatori` richiede l'account condiviso: la guard attende `authReady`, poi consente la route oppure rimanda a `/accedi`. Nascondere la voce di navigazione non è l'unico controllo, e una guard non è la protezione database.
+Giocatori, statistiche, classifiche, premi persistenti, vetrina Trofei, profili e storico sono consultabili senza autenticazione. Creazione contestuale e modifica del profilo sono riservate all'account condiviso. La guard attende `authReady`, poi consente la route di modifica oppure rimanda a `/accedi`. Nascondere un'azione non è l'unico controllo e una guard non è la protezione database.
 
 La route `/` resta pubblica, ma il client non legge né sottoscrive la partita attiva per utenti non autorizzati e non espone loro i comandi di modifica. Il laboratorio avatar resta pubblico e locale, come [AWARD-008](awards-avatars.md).
 

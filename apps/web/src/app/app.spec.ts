@@ -24,7 +24,10 @@ describe('App', () => {
     const brandIcon = compiled.querySelector<HTMLImageElement>('.brand-mark');
     expect(brandIcon?.getAttribute('src')).toBe('/favicon.ico');
     expect(brandIcon?.getAttribute('alt')).toBe('');
-    expect(compiled.querySelectorAll('.bottom-nav a')).toHaveLength(3);
+    expect(
+      compiled.querySelector('.bottom-nav a[href="/trofei"]')?.textContent?.trim(),
+    ).toBe('Trofei');
+    expect(compiled.querySelector('.bottom-nav a[href="/giocatori"]')).toBeNull();
     expect(
       compiled.querySelector('.bottom-nav a[href="/classifiche"] span')
         ?.textContent,
@@ -56,7 +59,7 @@ describe('App', () => {
         playerName: 'Luigi Bianchi',
         kind: 'global-medal',
         label: 'Oro in classifica',
-        description: 'Medaglia di classifica: primo posto globale',
+        description: 'Badge di classifica: primo posto globale',
         imageUrl: AVATAR_SETS.male.head.gold.imageUrl,
       },
     ];
@@ -79,7 +82,7 @@ describe('App', () => {
 
     expect(
       fixture.nativeElement.querySelector('h2')?.textContent?.trim(),
-    ).toBe('Nuova medaglia di classifica per Luigi Bianchi!');
+    ).toBe('Nuovo badge di classifica per Luigi Bianchi!');
 
     (
       fixture.nativeElement.querySelector(

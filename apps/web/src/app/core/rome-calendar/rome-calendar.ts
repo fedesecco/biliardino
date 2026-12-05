@@ -5,6 +5,18 @@ const romeDateFormatter = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 });
 
+const romeHourFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Rome',
+  hour: '2-digit',
+  hourCycle: 'h23',
+});
+
+export interface RomeCalendarDay {
+  year: number;
+  month: number;
+  day: number;
+}
+
 function romeDateParts(date: Date): Record<string, number> {
   return Object.fromEntries(
     romeDateFormatter
@@ -14,6 +26,16 @@ function romeDateParts(date: Date): Record<string, number> {
   );
 }
 
+export function romeCalendarDay(date: Date): RomeCalendarDay {
+  const { year, month, day } = romeDateParts(date);
+  return { year, month, day };
+}
+
+export function nextRomeMidnight({ year, month, day }: RomeCalendarDay): number {
+  // At 21:00 UTC Rome is still on this date; measure the hours to midnight.
+  const evening = new Date(Date.UTC(year, month - 1, day, 21));
+  return evening.getTime() + (24 - Number(romeHourFormatter.format(evening))) * 3600000;
+}
 
 export function romeMonthKey(date: Date): string {
   const parts = romeDateParts(date);

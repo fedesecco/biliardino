@@ -17,6 +17,8 @@ import type {
   PlayerRivalry,
   PlayerStatistic,
 } from '../../core/models';
+import { permanentTrophies } from '../../core/permanent-trophy';
+import { SupabaseService } from '../../core/supabase.service';
 import { PlayerDetailPage } from './player-detail-page';
 
 registerLocaleData(localeIt);
@@ -146,8 +148,10 @@ const globalMedalFor = vi.fn().mockReturnValue('gold' as const);
 
 describe('PlayerDetailPage', () => {
   let routeParamMap: BehaviorSubject<ParamMap>;
+  const companyUser = signal(false);
   beforeEach(async () => {
     routeParamMap = new BehaviorSubject(convertToParamMap({ id: player.id }));
+    companyUser.set(false);
     loadPlayerRecentMatches.mockReset().mockResolvedValue([recentMatch]);
     loadPlayerRivalry.mockReset().mockResolvedValue(rivalry);
     badgesFor.mockClear().mockReturnValue(profileBadges);
@@ -163,17 +167,23 @@ describe('PlayerDetailPage', () => {
             snapshot: { paramMap: routeParamMap.value },
           },
         },
+        { provide: SupabaseService, useValue: { companyUser } },
         {
           provide: AppStore,
           useValue: {
             loading: signal(false),
             statistics: signal([player, secondPlayer]),
-            monthlyChampions: signal([
-              decemberTrophy,
-              octoberTrophy,
-              exclusiveTrophy,
-              trophy,
-            ]),
+            permanentTrophies: signal(permanentTrophies(
+              [
+                { ...decemberTrophy, player_id: secondPlayer.id, month_start: '2027-01-01' },
+                decemberTrophy,
+                { ...decemberTrophy, player_id: secondPlayer.id },
+                octoberTrophy,
+                exclusiveTrophy,
+                trophy,
+              ],
+              [{ player_id: secondPlayer.id, position: 2 }],
+            )),
             badgesFor,
             globalMedalFor,
             loadPlayerRecentMatches,
@@ -182,6 +192,25 @@ describe('PlayerDetailPage', () => {
         },
       ],
     }).compileComponents();
+  });
+
+  it('AWARD-010, PLAYER-006: shows only the player’s permanent podium and offers authorized editing', () => {
+    const fixture = TestBed.createComponent(PlayerDetailPage);
+    routeParamMap.next(convertToParamMap({ id: secondPlayer.id }));
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.edit-player')).toBeNull();
+    const awards = [...element.querySelectorAll('.trophy-grid button')];
+    expect(awards.map((award) => award.getAttribute('aria-label'))).toEqual([
+      'Apri Trofeo mensile · Gennaio 2027',
+      'Apri Trofeo annuale 2026 · 2° posto',
+      'Apri Trofeo mensile · Dicembre 2026',
+    ]);
+    expect(awards[1].querySelector('img')?.getAttribute('src')).toBe('/trophies/podium-2026-2-256.webp');
+
+    companyUser.set(true);
+    fixture.detectChanges();
+    expect(element.querySelector('.edit-player')?.getAttribute('href')).toBe(`/giocatore/${secondPlayer.id}/modifica`);
   });
 
   it('AWARD-004: shows retroactive paper awards and exclusive prizes in the bacheca', () => {
@@ -203,9 +232,9 @@ describe('PlayerDetailPage', () => {
       ...element.querySelectorAll<HTMLButtonElement>('.trophy-grid button'),
     ].map((button) => button.getAttribute('aria-label'));
     expect(awardLabels).toEqual([
-      'Apri Premio esclusivo Dicembre 2026',
-      'Apri Premio esclusivo Ottobre 2026',
-      'Apri Premio esclusivo Agosto 2026',
+      'Apri Trofeo mensile · Dicembre 2026',
+      'Apri Trofeo mensile · Ottobre 2026',
+      'Apri Trofeo mensile · Agosto 2026',
       'Apri Miglior giocatore di luglio 2026',
     ]);
     expect(

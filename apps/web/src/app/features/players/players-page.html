@@ -1,22 +1,4 @@
-<section class="players-page" aria-labelledby="players-title">
-  <div class="heading-row">
-    <div class="page-heading">
-      <h1 id="players-title">Giocatori</h1>
-    </div>
-    <button
-      class="primary-button add-button"
-      type="button"
-      (click)="createNew()"
-    >
-      <span aria-hidden="true">＋</span>
-      Nuovo
-    </button>
-  </div>
-
-  @if (localError(); as error) {
-  <p class="error-banner" role="alert">{{ error }}</p>
-  } @if (formVisible()) {
-  <form
+<form
     class="player-form surface"
     [formGroup]="playerForm"
     (ngSubmit)="savePlayer()"
@@ -24,21 +6,26 @@
     <div class="form-title">
       <div>
         <p class="eyebrow">
-          {{ editingId() ? 'Modifica' : 'Nuovo giocatore' }}
+          {{ player() ? 'Modifica' : 'Nuovo giocatore' }}
         </p>
-        <h2>
-          {{ editingId() ? 'Aggiorna il profilo' : 'Aggiungi alla rosa' }}
+        <h2 id="player-form-title">
+          {{ player() ? 'Aggiorna il profilo' : 'Aggiungi alla rosa' }}
         </h2>
       </div>
       <button
         class="close-button"
         type="button"
-        (click)="closeForm()"
+        (click)="dismiss()"
+        [disabled]="busy()"
         aria-label="Chiudi modulo"
       >
         ×
       </button>
     </div>
+
+    @if (localError(); as error) {
+      <p class="error-banner" role="alert">{{ error }}</p>
+    }
 
     <div class="form-grid">
       <div class="field name-field">
@@ -75,22 +62,24 @@
       <fieldset class="color-field">
         <legend>Colore card</legend>
         <div class="color-list">
+          @let selectedColor =
+            playerForm.controls.avatarColor.value.toLowerCase();
           @for (color of colors; track color) {
           <button
             type="button"
             class="color-choice"
-            [class.active]="playerForm.controls.avatarColor.value === color"
+            [class.active]="selectedColor === color"
             [style.background-color]="color"
             [disabled]="colorUsedByAnother(color)"
             (click)="chooseColor(color)"
             [attr.aria-label]="'Scegli colore ' + color"
-            [attr.aria-pressed]="playerForm.controls.avatarColor.value === color"
+            [attr.aria-pressed]="selectedColor === color"
           ></button>
           }
         </div>
       </fieldset>
 
-      @if (editingId()) {
+      @if (player()) {
       <label class="active-toggle">
         <input type="checkbox" formControlName="active" />
         <span class="toggle-track" aria-hidden="true"><i></i></span>
@@ -107,43 +96,8 @@
       type="submit"
       [disabled]="busy() || playerForm.invalid"
     >
-      {{ busy() ? 'Salvataggio…' : editingId() ? 'Salva modifiche' : 'Crea
-      giocatore' }}
+      {{
+        busy() ? 'Salvataggio…' : player() ? 'Salva modifiche' : 'Crea giocatore'
+      }}
     </button>
   </form>
-  } @if (store.players().length === 0) {
-  <div class="empty-state">La rosa è vuota. Crea il primo giocatore.</div>
-  } @else {
-  <div class="roster-grid">
-    @for (player of store.players(); track player.id) {
-    <article class="roster-card surface" [class.inactive]="!player.active">
-      <a class="player-link" [routerLink]="['/giocatore', player.id]">
-        <app-player-avatar
-          [name]="player.name"
-          [color]="player.avatar_color"
-          [type]="player.type"
-          [medal]="store.globalMedalFor(player.id)"
-          [badges]="store.badgesFor(player.id)"
-          size="large"
-        />
-        <div>
-          <strong
-            [class.medal-name-gold]="store.globalMedalFor(player.id) === 'gold'"
-            [class.medal-name-silver]="store.globalMedalFor(player.id) === 'silver'"
-            [class.medal-name-bronze]="store.globalMedalFor(player.id) === 'bronze'"
-            >{{ player.name }}</strong
-          >
-          <span>
-            {{ player.current_elo }} ELO · {{ player.active ? 'Attivo' : 'Fuori
-            rosa' }}
-          </span>
-        </div>
-      </a>
-      <button class="edit-button" type="button" (click)="editPlayer(player)">
-        Modifica
-      </button>
-    </article>
-    }
-  </div>
-  }
-</section>

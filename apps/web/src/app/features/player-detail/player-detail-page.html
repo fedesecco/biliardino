@@ -29,6 +29,11 @@
       >
         {{ player.name }}
       </h1>
+      @if (auth.companyUser()) {
+      <a class="edit-player" [routerLink]="['/giocatore', player.id, 'modifica']">
+        Modifica
+      </a>
+      }
     </div>
     <strong
       >{{ player.current_elo | number: '1.0-0' }} <small>ELO</small></strong
@@ -95,21 +100,17 @@
     </header>
 
     @if (trophies().length === 0) {
-    <div class="empty-state">Nessun premio mensile ancora conquistato.</div>
+    <div class="empty-state">Nessun trofeo ancora conquistato.</div>
     } @else {
     <div class="trophy-grid">
-      @for (trophy of trophies(); track trophy.month_start) {
+      @for (trophy of trophies(); track trophy.key) {
       <button
         type="button"
         (click)="openTrophy(trophy)"
         [attr.aria-label]="'Apri ' + trophy.title"
         [attr.title]="trophy.title"
       >
-        <app-trophy-artwork [monthStart]="trophy.month_start" />
-        <span
-          >{{ trophy.exclusive ? 'Premio permanente' : 'Premio retroattivo'
-          }}</span
-        >
+        <app-permanent-trophy-art [trophy]="trophy" />
         <strong>{{ trophy.title }}</strong>
       </button>
       }
@@ -308,20 +309,14 @@
     >
       ×
     </button>
-    <app-trophy-artwork
-      [monthStart]="award.value.month_start"
-      size="hero"
-    />
-    <span
-      >{{ award.value.exclusive ? 'Premio permanente' : 'Riconoscimento retroattivo' }}</span
-    >
-    <h2 id="award-dialog-title">{{ award.value.title }}</h2>
+    <app-permanent-trophy-art [trophy]="award" size="hero" />
+    <h2 id="award-dialog-title">{{ award.title }}</h2>
     @if (statistic(); as player) {
     <strong>{{ player.name }}</strong>
     }
-    <p>
-      +{{ award.value.elo_gained | number: '1.0-2' }} ELO conquistati nel mese
-    </p>
+    @if (award.kind === 'monthly') {
+    <p>+{{ award.elo_gained | number: '1.0-2' }} ELO conquistati nel mese</p>
+    }
   </article>
 </dialog>
 }

@@ -23,9 +23,9 @@ Ogni prefisso ha un solo ambito proprietario nell'intera repository. I collegame
 | PICK | [features/team-selection.md](features/team-selection.md) | PICK-001–PICK-007: candidati, priorità, bilanciamento, validazione, replay contatori, badge panchina |
 | ELO | [features/ratings.md](features/ratings.md) | ELO-001–ELO-005: formula, modelli, replay/legacy, anteprima, propagazione |
 | HIST | [features/history.md](features/history.md) | HIST-001–HIST-005: pagine/filtro, card, eliminazione, import, realtime |
-| PLAYER | [features/players.md](features/players.md) | PLAYER-001–PLAYER-005: rosa, validazione, colori, tipo, salvataggio |
-| RANK | [features/rankings.md](features/rankings.md) | RANK-001–RANK-005: aggregati, classifica, medaglie, anteprime, mensile |
-| AWARD | [features/awards-avatars.md](features/awards-avatars.md) | AWARD-001–AWARD-008: volti, serie, premio, artwork, workflow, livelli, notifiche, laboratorio |
+| PLAYER | [features/players.md](features/players.md) | PLAYER-001–PLAYER-006: rosa, validazione, colori, tipo, salvataggio, gestione contestuale |
+| RANK | [features/rankings.md](features/rankings.md) | RANK-001–RANK-006: aggregati, classifica, medaglie, anteprime, mensile, filtro globale |
+| AWARD | [features/awards-avatars.md](features/awards-avatars.md) | AWARD-001–AWARD-010: riconoscimenti, artwork, workflow, avatar, vetrina e podio permanente |
 | PROFILE | [features/player-profile.md](features/player-profile.md) | PROFILE-001–PROFILE-005: identità, bacheca, risultati, rapporti, caricamenti/categorie |
 
 Le pagine di indice, fonti, decisioni e verifiche rimandano alle autorità sopra; non sono un secondo elenco di definizioni. La formula ELO non è ridefinita dalla classifica; la posizione globale non è ridefinita dall'avatar; l'accesso non è ridefinito dalla visibilità di un pulsante.

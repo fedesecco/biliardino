@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { assert } from 'vitest';
 import { AppStore } from '../../core/app-store.service';
 import { AVATAR_SETS } from '../../core/avatar-assets/avatar-assets';
 import type {
@@ -29,6 +30,7 @@ const players: Player[] = [
   player('p4', 'Player 4', 950),
   player('p5', 'Player 5', 900),
 ];
+const roster = signal(players);
 const playSelection = signal(new Map<string, SelectionMode>());
 const teamPickingMode = signal<TeamPickingMode>('elo-balanced');
 const playDraft = signal<TeamDraft | null>(null);
@@ -41,7 +43,8 @@ const companyUser = signal(true);
 const drawExclusions = signal<ReadonlyMap<string, number>>(new Map());
 
 const store = {
-  activePlayers: computed(() => players),
+  players: roster,
+  activePlayers: computed(() => roster().filter((player) => player.active)),
   drawExclusions,
   loading: signal(false),
   error: signal<string | null>(null),
@@ -58,6 +61,7 @@ const store = {
   startPlay: vi.fn<() => Promise<void>>(),
   changePlay: vi.fn<() => Promise<void>>(),
   retryPlaySync: vi.fn<() => Promise<void>>(),
+  createPlayer: vi.fn<AppStore['createPlayer']>(),
 };
 
 function setGame(): void {
@@ -70,6 +74,7 @@ function setGame(): void {
 
 describe('PlayPage', () => {
   beforeEach(async () => {
+    roster.set(players);
     playSelection.set(new Map());
     teamPickingMode.set('elo-balanced');
     playDraft.set(null);
@@ -87,6 +92,7 @@ describe('PlayPage', () => {
     store.changePlay.mockReset().mockResolvedValue(undefined);
 
     store.retryPlaySync.mockReset().mockResolvedValue(undefined);
+    store.createPlayer.mockReset().mockResolvedValue(undefined);
     await TestBed.configureTestingModule({
       imports: [PlayPageHost],
       providers: [
@@ -95,6 +101,90 @@ describe('PlayPage', () => {
         { provide: SupabaseService, useValue: { companyUser } },
       ],
     }).compileComponents();
+  });
+
+  it('PLAYER-006: offers the add card to authorized users even when there are no active players', () => {
+    roster.set([{ ...players[0], active: false }]);
+    const fixture = createPlayFixture();
+    const root = fixture.nativeElement as HTMLElement;
+    const grid = root.querySelector<HTMLElement>('.players-grid');
+    const add = grid?.querySelector<HTMLButtonElement>('.add-player-card');
+    assert(grid && add);
+
+    expect([...grid.children]).toEqual([add]);
+    expect(add.disabled).toBe(false);
+    expect(root.querySelector('.counter strong')?.textContent).toBe('0');
+    expect(root.querySelector('.team-pickers')).toBeNull();
+
+    companyUser.set(false);
+    fixture.detectChanges();
+
+    expect(root.querySelector('.add-player-card')).toBeNull();
+    expect(root.querySelector('.empty-state a')).toBeNull();
+  });
+
+  it('PLAYER-006: creates a player without selecting the add card or losing existing team preferences', async () => {
+    store.createPlayer.mockImplementation(async (name, avatar_color, type) => {
+      roster.update((current) => [
+        ...current,
+        { ...player('p6', name, 1000), avatar_color, type },
+      ]);
+    });
+    const fixture = createPlayFixture();
+    const root = fixture.nativeElement as HTMLElement;
+    const grid = root.querySelector<HTMLElement>('.players-grid');
+    const add = grid?.querySelector<HTMLButtonElement>('.add-player-card');
+    const dialog = root.querySelector<HTMLDialogElement>('dialog');
+    assert(grid && add && dialog);
+    // jsdom does not implement these native dialog methods.
+    dialog.showModal = () => {
+      dialog.open = true;
+    };
+    dialog.close = () => {
+      dialog.open = false;
+    };
+
+    root.querySelector<HTMLButtonElement>('[aria-label="Assegna Player 1 ai rossi"]')?.click();
+    root.querySelector<HTMLButtonElement>('[aria-label="Assegna Player 2 ai blu"]')?.click();
+    root.querySelector<HTMLButtonElement>('[aria-label="Seleziona Player 3"]')?.click();
+    expect(grid.lastElementChild).toBe(add);
+    expect(add.hasAttribute('aria-pressed')).toBe(false);
+
+    add.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(dialog.open).toBe(true);
+    const name = dialog.querySelector<HTMLInputElement>('#player-name');
+    assert(name);
+    name.focus();
+    name.value = 'Nuovo Giocatore';
+    name.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(
+      root.querySelector<HTMLButtonElement>('.team-create-actions button')?.disabled,
+    ).toBe(true);
+
+    dialog.querySelector<HTMLButtonElement>('button[type="submit"]')?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(dialog.open).toBe(false);
+    expect(document.activeElement).toBe(add);
+    expect(grid.lastElementChild).toBe(add);
+    expect(root.querySelector('.counter strong')?.textContent).toBe('3');
+    expect(root.querySelector('.selected-red [aria-label="Seleziona Player 1"]')).not.toBeNull();
+    expect(root.querySelector('.selected-blue [aria-label="Seleziona Player 2"]')).not.toBeNull();
+    expect(root.querySelector('[aria-label="Seleziona Nuovo Giocatore"]')?.getAttribute('aria-pressed')).toBe('false');
+
+    add.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(dialog.querySelector<HTMLInputElement>('#player-name')?.value).toBe('');
+    dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    fixture.detectChanges();
+    expect(dialog.open).toBe(false);
+    expect(store.createPlayer).toHaveBeenCalledTimes(1);
   });
 
   it('renders winstreak hair without clipping the player card', () => {
@@ -151,6 +241,7 @@ describe('PlayPage', () => {
     playSyncError.set(null);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.match-view')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.add-player-card')).toBeNull();
   });
 
   it('renders shared game, score, correction and cancellation state from the store', () => {

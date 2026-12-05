@@ -1,0 +1,30 @@
+<section aria-labelledby="trophies-title">
+  <div class="page-heading">
+    <h1 id="trophies-title">Trofei</h1>
+  </div>
+  @if (store.error(); as error) {
+  <p class="error-banner" role="alert">{{ error }}</p>
+  } @if (store.loading()) {
+  <p role="status">Caricamento trofei…</p>
+  } @else if (store.permanentTrophies().length) {
+  <ul class="cabinet" aria-label="Vetrina dei trofei" tabindex="0">
+    @for (trophy of store.permanentTrophies(); track trophy.key) {
+    <li class="shelf">
+      <div class="display-case">
+        <app-permanent-trophy-art [trophy]="trophy" [onShelf]="true" />
+      </div>
+      <div class="nameplate">
+        <strong>{{ trophy.kind === 'podium' ? annualYear : monthLabel(trophy.month_start) }}</strong>
+        @if (winners().get(trophy.player_id); as winner) {
+        <a [routerLink]="['/giocatore', trophy.player_id]" [title]="winner">{{ winner }}</a>
+        } @else {
+        <span>Giocatore non disponibile</span>
+        }
+      </div>
+    </li>
+    }
+  </ul>
+  } @else if (!store.error()) {
+  <p class="empty-state">Non ci sono ancora trofei assegnati.</p>
+  }
+</section>

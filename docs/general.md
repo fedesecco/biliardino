@@ -29,15 +29,16 @@ Tests: [app.spec.ts](../apps/web/src/app/app.spec.ts), «dismisses notices autom
 
 La shell identifica l'app come Coppa Telenia. Il marchio apre la nuova partita; la versione accanto al marchio apre il changelog. Il controllo account apre l'accesso senza sessione e consente di uscire quando una sessione esiste; l'etichetta Connesso non sostituisce la verifica di autorizzazione di [AUTH-001](features/access.md).
 
-La navigazione principale comprende Gioca, Classifiche e Storico; Giocatori compare soltanto per l'account autorizzato. Le politiche di lettura e modifica sono definite in [accesso](features/access.md), non dal numero di link visibili.
+La navigazione principale offre Gioca, Classifiche, Storico e Trofei a tutti. La gestione giocatori usa le azioni contestuali di [PLAYER-006](features/players.md), senza una voce nel dock.
 
 | Percorso | Destinazione e accesso alla route |
 | --- | --- |
 | `/` | Nuova partita; route pubblica, partita condivisa nascosta ai non autorizzati |
 | `/classifiche` | Anteprime e classifiche espandibili nella stessa pagina |
 | `/storico` | Archivio pubblico e filtro giocatore |
+| `/trofei` | Vetrina pubblica dei trofei permanenti ([AWARD-009](features/awards-avatars.md)) |
 | `/giocatore/:id` | Profilo pubblico |
-| `/giocatori` | Gestione giocatori, guard dell'account condiviso |
+| `/giocatore/:id/modifica` | Modifica del giocatore, riservata all'account autorizzato |
 | `/accedi` | Accesso con password dell'account condiviso |
 | `/changelog` | Changelog pubblico |
 | `/avatar-lab` | Laboratorio avatar senza voce nella navigazione principale |
@@ -57,7 +58,7 @@ Verification: ispezione di SCSS e changelog; non eseguita una verifica visuale s
 
 ## GEN-005 — Convenzioni visive e accessibilità condivise
 
-L'interfaccia usa la palette chiara e i token in `styles.scss`, con superfici color carta, azione primaria scura, azione secondaria chiara e azione distruttiva rossa. Le squadre sono rosso/blu; gli stili delle medaglie condividono i token oro/argento/bronzo, mentre l'attribuzione dei vantaggi è in [RANK-002](features/rankings.md). Non si copiano in ogni feature colori e misure globali.
+L'interfaccia usa la palette chiara e i token in `styles.scss`, con superfici color carta, azione primaria scura, azione secondaria chiara e azione distruttiva rossa. Le squadre sono rosso/blu; le pelli di classifica condividono i token oro/argento/bronzo, mentre l'attribuzione dei vantaggi è in [RANK-003](features/rankings.md). Non si copiano in ogni feature colori e misure globali.
 
 I pulsanti disabilitati hanno indicatore visivo e cursore non consentito. Il focus da tastiera è evidenziato; il collegamento iniziale «Vai al contenuto» porta al main. La preferenza `prefers-reduced-motion` riduce animazioni e transizioni. Le immagini decorative della shell e del riepilogo riconoscimenti non aggiungono testo ridondante ai lettori di schermo; il titolo identifica la dialog dei riconoscimenti.
 
@@ -67,6 +68,8 @@ Verification: ispezione delle regole presenti. Non eseguiti audit WCAG, contrast
 ## GEN-006 — Changelog consultabile nell'app
 
 Il changelog pubblicato deriva dal file radice [CHANGELOG.md](../CHANGELOG.md), non da una copia scritta a mano nel componente. La pagina carica il Markdown, lo converte con `marked` e lo presenta nell'app; durante la richiesta espone stato di caricamento e, se il caricamento fallisce, un errore leggibile. Il documento è un asset di release controllato dalla repository, non una funzione di inserimento Markdown arbitrario da parte degli utenti.
+
+Accanto alla versione, un punto blu con alone discreto e indicazione accessibile delle novità distingue un changelog non ancora aperto. Compare se `lastOpenedVersion` nel browser è assente, non valida o numericamente precedente alla versione corrente (confronto major, minor e patch). Aprire la pagina del changelog registra la versione attuale; ricaricare o visitare altre pagine non la registra. La navigazione resta utilizzabile anche quando lo storage del browser è indisponibile.
 
 Code: [ChangelogPage](../apps/web/src/app/features/changelog/changelog-page.ts), [template](../apps/web/src/app/features/changelog/changelog-page.html), configurazione asset di `web:build`.
 Tests: [changelog-page.spec.ts](../apps/web/src/app/features/changelog/changelog-page.spec.ts), «renders the changelog Markdown as headings and a list», verifica il rendering di una risposta simulata. Non verifica errori HTTP, asset distribuito o validità dei collegamenti delle specifiche.

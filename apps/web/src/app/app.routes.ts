@@ -41,12 +41,20 @@ export const appRoutes: Route[] = [
       ),
   },
   {
-    path: 'giocatori',
-    title: 'Giocatori · Coppa Telenia',
+    path: 'giocatore/:id/modifica',
+    title: 'Modifica giocatore · Coppa Telenia',
     canActivate: [companyUserGuard],
     loadComponent: () =>
       import('./features/players/players-page').then(
-        (module) => module.PlayersPage,
+        (module) => module.PlayerEditPage,
+      ),
+  },
+  {
+    path: 'trofei',
+    title: 'Trofei · Coppa Telenia',
+    loadComponent: () =>
+      import('./features/trophies/trophies-page').then(
+        (module) => module.TrophiesPage,
       ),
   },
   {

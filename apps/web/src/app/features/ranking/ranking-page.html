@@ -12,8 +12,10 @@
     class="ranking surface loading-block"
     aria-label="Caricamento classifica"
   ></div>
-  } @else if (store.statistics().length === 0) {
+  } @else if (store.globalRanking().length === 0) {
   <div class="empty-state">La classifica comparirà dopo la prima partita.</div>
+  } @else if (rankingRows().length === 0) {
+  <div class="empty-state">Nessun giocatore ha raggiunto dieci partite.</div>
   } @else {
   <div class="ranking surface">
     <div class="ranking-head" aria-hidden="true">
@@ -25,6 +27,7 @@
     </div>
 
     @for (row of rankingRows(); track row.stat.id) {
+    @let medal = store.globalMedalFor(row.stat.id);
     <a
       class="ranking-row"
       [class.unranked]="row.rank === null"
@@ -45,14 +48,14 @@
           [name]="row.stat.name"
           [color]="row.stat.avatar_color"
           [type]="row.stat.type"
-          [medal]="row.medal"
+          [medal]="medal"
           [badges]="store.badgesFor(row.stat.id)"
         />
         <span class="player-name">
           <strong
-            [class.medal-name-gold]="row.medal === 'gold'"
-            [class.medal-name-silver]="row.medal === 'silver'"
-            [class.medal-name-bronze]="row.medal === 'bronze'"
+            [class.medal-name-gold]="medal === 'gold'"
+            [class.medal-name-silver]="medal === 'silver'"
+            [class.medal-name-bronze]="medal === 'bronze'"
             >{{ row.stat.name }}</strong
           >
           <small>{{ row.stat.wins }}V · {{ row.stat.losses }}S</small>

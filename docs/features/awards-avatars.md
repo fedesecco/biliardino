@@ -1,12 +1,12 @@
 # Premi, avatar e riconoscimenti
 
-Documento canonico del prefisso `AWARD`; [indice SpecLedger](../README.md). Distingue quattro concetti: stato mensile temporaneo, serie di vittorie corrente, medaglia globale corrente e premio mensile persistente. Non sono tutti trofei permanenti, anche se nel codice rimane il nome `Badge`.
+Documento canonico del prefisso `AWARD`; [indice SpecLedger](../README.md). «Trofeo» indica un riconoscimento permanente: **Trofeo mensile** (AWARD-003/004) o **Trofeo annuale** (AWARD-010). I badge temporanei di classifica, del mese e di serie non sono trofei.
 
 ## Stato ed eredità
 
 Tutti i record hanno **Type: Requirement**, **Status: Accepted**, **Implementation: Implemented**, salvo AWARD-003. Baseline e decisioni del proprietario del 2026-11-13 in [open-questions.md](../open-questions.md). Evidenza da sorgente, asserzioni e skill artwork ispezionati; esecuzioni in [verification.md](../verification.md). Non sono state generate o validate immagini.
 
-Inherits: [GEN-001](../general.md) per il calendario, [GEN-002](../general.md) per feedback osservato, [GEN-003](../general.md) e [accesso](access.md) per lettura pubblica. Architecture: [ARCH-002](../architecture.md), [ARCH-003](../architecture.md). La graduatoria e la medaglia globale sono [RANK-003/005](rankings.md); i dati del giocatore sono [PLAYER](players.md); la bacheca è [PROFILE-002](player-profile.md).
+Inherits: [GEN-001/002/003](../general.md) e [accesso](access.md). Architecture: [ARCH-002/003](../architecture.md). Le posizioni e le pelli della classifica sono in [RANK-003/005](rankings.md); la bacheca è [PROFILE-002](player-profile.md).
 
 ## AWARD-001 — Volti mensili temporanei
 
@@ -43,7 +43,7 @@ Gap: ordinamento temporale, inserimento retrodatato, eliminazione/ricalcolo, ass
 
 Verification: casi SQL deterministici di vittorie/sconfitta, pari timestamp e risultati retrodatati, più rendering della fascia ottenuta; nessun check è stato eseguito.
 
-## AWARD-003 — Premio mensile persistente e finalizzazione
+## AWARD-003 — Trofeo mensile e finalizzazione
 Implementation: Partially implemented
 
 
@@ -69,11 +69,9 @@ Verification: integrazione isolata su mese corrente/passato, saldo positivo/null
 
 Il componente condiviso `TrophyArtwork` serve card mensile e bacheca/dialog; il nome accessibile del mese è italiano attraverso il calendario condiviso. I mesi **precedenti ad agosto 2026** sono retroattivi e usano la coppa cartacea `legacy-paper-256.webp`/`legacy-paper-1024.webp`, con etichetta `Miglior giocatore di …`.
 
-Da agosto 2026 il premio è classificato come esclusivo per data, indipendentemente dalla presenza dell'immagine. Ciascun mese registrato ha WebP 256 per thumbnail e 1024 per hero; senza registrazione, un mese da agosto in poi mostra la coppa SVG di fallback e il nome accessibile `Nessun premio disponibile per …`. Non sostituisce la coppa cartacea per i mesi retroattivi.
+Da agosto 2026 la dicitura è «Trofeo mensile · <Mese e anno>». Ciascun mese registrato ha WebP 256 per thumbnail e 1024 per hero; senza registrazione, il mese mostra la coppa SVG di fallback con un nome accessibile che indica l'assenza dell'illustrazione. L'opera non si muove al passaggio del puntatore. Disponibilità grafica e assegnazione sono indipendenti; l'opera retroattiva e il titolo «Miglior giocatore di …» non cambiano.
 
-Nella card mensile l'intestazione `Premio esclusivo …` compare solo se il mese è nel registro; altrimenti compare `Non c'è ancora un premio per questo mese`. In bacheca la classificazione permanente/esclusiva si basa invece sulla soglia agosto, anche per un mese privo di artwork. Disponibilità grafica e diritto al premio sono quindi separati.
-
-Code: [trophy-artwork.ts](../../apps/web/src/app/core/trophy-artwork.ts), `TROPHY_IMAGE_BY_MONTH`, `LEGACY_PAPER_IMAGES`, `hasExclusiveTrophyArtwork`, `TrophyArtwork.isExclusive`, `imageUrl`, `artworkLabel`; [AnalyticsPage](../../apps/web/src/app/features/analytics/analytics-page.ts), `hasMonthlyArtwork`; [template card](../../apps/web/src/app/features/analytics/analytics-page.html); [PlayerDetailPage](../../apps/web/src/app/features/player-detail/player-detail-page.ts), `trophies`. I file registrati risultano presenti nella directory [public/trophies](../../apps/web/public/trophies); non sono state decodificate o validate le immagini.
+Code: [TrophyArtwork](../../apps/web/src/app/core/trophy-artwork.ts), `TROPHY_IMAGE_BY_MONTH`, `LEGACY_PAPER_IMAGES`, `isExclusive`, `imageUrl`, `artworkLabel`; [AnalyticsPage](../../apps/web/src/app/features/analytics/analytics-page.ts); [PlayerDetailPage](../../apps/web/src/app/features/player-detail/player-detail-page.ts).
 
 Tests: [analytics-page.spec.ts](../../apps/web/src/app/features/analytics/analytics-page.spec.ts) per l'artwork hero del mese e il fallback accessibile; [player-detail-page.spec.ts](../../apps/web/src/app/features/player-detail/player-detail-page.spec.ts) per i thumbnail dei premi retroattivi ed esclusivi in bacheca.
 
@@ -85,7 +83,7 @@ Verification: controlli deterministici dei due consumatori e delle varianti; rev
 
 Il percorso di repository per una futura aggiunta è `npm run badge:prepare -- --source "<immagine>" --month YYYY-MM`, dal workspace. La sorgente rimane fuori dall'albero asset dell'app. Il helper richiede PNG o WebP quadrata, da 1024×1024 a 4096×4096, canale alpha con almeno quattro canali, pixel realmente trasparenti e quattro angoli completamente trasparenti. Un'immagine non conforme viene rifiutata prima della generazione.
 
-Genera i due WebP `YYYY-MM-1024.webp` e `YYYY-MM-256.webp` e registra la chiave `YYYY-MM-01` in `TROPHY_IMAGE_BY_MONTH`; rieseguire non duplica la voce già registrata (ma rigenera i file). La label del mese resta nel componente condiviso. Non si rimuovono i fallback.
+Prima di pubblicare un artwork mensile o annuale, anche se la sorgente arriva in `raw/`, il helper ritaglia i margini trasparenti e centra la sagoma in un canvas quadrato trasparente. Il lato maggiore della sagoma occupa circa l'84% del canvas, senza deformazioni. Genera i WebP da 1024 e 256 pixel; per i mensili registra la chiave `YYYY-MM-01` in `TROPHY_IMAGE_BY_MONTH` senza duplicarla. La label del mese resta nel componente condiviso e i fallback restano disponibili.
 
 La sola aggiunta di artwork, senza cambiamenti al comportamento dell'app, è un aggiornamento di contenuto: non va annunciata agli utenti, non entra nel changelog e non incrementa la versione ([eccezione ad ARCH-006](../architecture.md#arch-006--release-changelog-e-fonte-della-versione)). Il premio si rivela nella card del mese pertinente secondo AWARD-004, non quando il file viene aggiunto. Eccezione approvata dal proprietario.
 
@@ -99,7 +97,7 @@ Tests: nessun test automatico del helper individuato nel perimetro esplorato; le
 
 L'avatar è composto nell'ordine **testa/pelle → viso → capelli**, su canvas canonico 512×512, non da iniziali o badge sovrapposti. Il colore del giocatore rimane lo sfondo. Il tipo persistito ([PLAYER-004](players.md)) sceglie viso e capelli base; teste base/oro/argento/bronzo e volti Bomboclat/Scemo sono condivisi fra Maschio/Femmina. I capelli base e delle tre serie hanno varianti per tipo. Gli URL del catalogo aggiungono la versione applicativa come parametro.
 
-In modalità automatica, la medaglia globale determina la testa e il bordo; il primo badge mensile determina il viso; il primo badge di serie riconosciuto determina i capelli. I tre stati coesistono e non si sostituiscono fra categorie. Senza stato si usa il corrispondente livello base. Lo store unisce prima il badge mensile e poi quello della fascia massima di serie; il componente non sceglie autonomamente la fascia più alta fra input arbitrari duplicati.
+In modalità automatica, il colore di classifica RANK-003 determina testa e bordo; il primo badge mensile determina il viso; il primo badge di serie riconosciuto determina i capelli. I tre stati coesistono. Senza stato si usa il corrispondente livello base. Lo store unisce prima il badge mensile e poi quello della fascia massima di serie; il componente non sceglie autonomamente la fascia più alta fra input arbitrari duplicati.
 
 Un input esplicito `composition` ha precedenza su **tutti** i livelli automatici e può combinare tipi diversi per livello; rimuoverlo ripristina la composizione automatica. Bordo e classe medaglia seguono la testa effettiva, anche in manuale. Questa precedenza serve il laboratorio, non salva una personalizzazione nel profilo.
 
@@ -115,9 +113,9 @@ Verification: mantenere test di composizione e precedenza e, per cambi di asset/
 
 Lo store confronta snapshot prima/dopo il comando `finish` **dei soli partecipanti della partita**, dopo aver richiesto il refresh dei dati. Non notifica automaticamente ogni cambiamento di classifica di un non partecipante o ogni premio permanente mensile appena finalizzato.
 
-Un nuovo riconoscimento comprende giocatore, categoria, titolo/descrizione e immagine. Una medaglia genera riconoscimento solo all'acquisizione o al miglioramento (`nessuna < bronzo < argento < oro`), non alla retrocessione. Un badge mensile si notifica se il suo tipo prima mancava. La serie genera riconoscimento soltanto entrando in una nuova fascia e con conteggio cresciuto: 3→4 non notifica, 5→3 non notifica; 5→10 sì. Il confronto non è un archivio di riconoscimenti ottenuti in passato e non impedisce una riacquisizione futura.
+Un nuovo riconoscimento comprende giocatore, categoria, titolo/descrizione e immagine. Il badge di classifica si notifica solo quando si acquisisce o migliora il colore (`nessuno < bronzo < argento < oro`), non alla retrocessione. Un badge mensile si notifica se il suo tipo prima mancava. La serie si notifica solo entrando in una nuova fascia con conteggio cresciuto: 3→4 e 5→3 no, 5→10 sì. Il confronto non costituisce un archivio e non impedisce riacquisizioni.
 
-Per ciascuno snapshot dopo, la medaglia precede i badge; fra giocatori vale l'ordine degli snapshot delle statistiche, non un ordine esplicitamente per squadra. La coda è in memoria, sostituita con il nuovo confronto. Il dialog applicativo mostra un riconoscimento alla volta: `OK` avanza; chiusura/Escape eliminano la coda restante. I titoli mantengono il termine `badge` per mensile/serie nonostante il rendering corrente avvenga con parti dell'avatar.
+Per ciascuno snapshot il badge di classifica precede gli altri badge; fra giocatori vale l'ordine degli snapshot. La coda rimane in memoria e il dialog mostra un riconoscimento alla volta; `OK` avanza, chiusura/Escape eliminano la coda restante. Il titolo usa «badge di classifica», non «medaglia di classifica» o «trofeo».
 
 Code: `AppStore.changePlay`, `recognitionSnapshots`, `newRecognitions`, `currentRecognition`, `dismissRecognition`, `dismissRecognitions`; [recognitions.ts](../../apps/web/src/app/core/recognitions/recognitions.ts), `findNewRecognitions`, `recognitionDialogTitle`, `GLOBAL_MEDAL_DETAILS`; [app.ts](../../apps/web/src/app/app.ts), effetto dialog; [app.html](../../apps/web/src/app/app.html), dialog e pulsante.
 
@@ -138,6 +136,20 @@ Code: [AvatarLabPage](../../apps/web/src/app/features/avatar-lab/avatar-lab-page
 Tests: nessun file di test del laboratorio individuato nella cartella. Il test manuale della `composition` in `PlayerAvatar` copre solo il consumatore dei livelli, non combobox, focus, deduplicazione o mancata persistenza del laboratorio.
 
 Verification: navigazione via tastiera e pointer, gestione focus/pannello su viewport diversi e assenza di scritture al cambio delle parti, in un futuro ambiente di verifica.
+
+## AWARD-009 — Vetrina pubblica Trofei
+
+La sezione Trofei mostra soltanto i trofei effettivamente assegnati, dai più recenti, inclusi i retroattivi e quelli annuali. Non include badge temporanei. La targhetta ha due righe, senza il nome del trofeo: il periodo (mese e anno, oppure solo l'anno per il podio) e il nome del vincitore, collegato al profilo pubblico. La vetrina ha ripiani e riflessi da vetro; su mobile espone due trofei per schermata, uno sopra l'altro.
+
+Verification: consultazione pubblica su schermo stretto, mesi retroattivi ed esclusivi, podio assegnato, link ai profili, stati di caricamento e assenza premi.
+
+## AWARD-010 — Trofei annuali del podio 2026
+
+Al confine del 1° gennaio 2027, ore 00:00 in `Europe/Rome`, si congelano le posizioni 1–3 tra chi ha disputato almeno dieci partite prima del confine. Si ordina per ELO globale a quella data; a pari ELO precede chi ha giocato più partite. A pari ELO e partite gli ex aequo ottengono lo stesso trofeo e la posizione successiva salta i posti occupati (es. 1, 1, 3). È uno spareggio esclusivo del trofeo, non cambia l'attribuzione delle pelli RANK-003.
+
+I trofei numerati 1, 2 e 3 sono premi permanenti; nella vetrina si applica AWARD-009, mentre nelle bacheche personali si chiamano «Trofeo annuale 2026 · <posizione>° posto» dopo l'assegnazione. Le immagini sono consultabili dal comando Trofei annuali della classifica globale senza attribuirle ai leader correnti (RANK-004). Partite successive al confine e ricalcoli dopo l'assegnazione non cambiano i premi.
+
+Verification: cutoff esclusivo, soglia 10, spareggio per partite, ex aequo e stabilità dopo l'assegnazione.
 
 ## Decisioni accettate e limiti
 

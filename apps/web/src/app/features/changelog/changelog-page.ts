@@ -1,5 +1,6 @@
-import { Component, resource, ViewEncapsulation } from '@angular/core';
+import { Component, inject, resource, ViewEncapsulation } from '@angular/core';
 import { marked } from 'marked';
+import { ChangelogVisit } from '../../changelog-visit';
 
 @Component({
   selector: 'app-changelog-page',
@@ -19,4 +20,8 @@ export class ChangelogPage {
       return marked.parse(await response.text(), { async: false });
     },
   });
+
+  constructor() {
+    inject(ChangelogVisit).markOpened();
+  }
 }

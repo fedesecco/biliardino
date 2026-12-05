@@ -326,6 +326,43 @@ export type Database = {
         }
         Relationships: []
       }
+      podium_trophies_2026: {
+        Row: {
+          player_id: string
+          position: number
+        }
+        Insert: {
+          player_id: string
+          position: number
+        }
+        Update: {
+          player_id?: string
+          position?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "podium_trophies_2026_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: true
+            referencedRelation: "player_rivalries"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "podium_trophies_2026_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: true
+            referencedRelation: "player_statistics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "podium_trophies_2026_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: true
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string

@@ -6,7 +6,7 @@ Documento canonico del prefisso `PROFILE`; [indice SpecLedger](../README.md). Ri
 
 Tutti i record hanno **Type: Requirement**, **Status: Accepted**, **Implementation: Implemented**, salvo PROFILE-005. Baseline, saldo netto e indipendenza delle categorie accettati dal proprietario il 2026-11-13; [decisioni](../open-questions.md). Evidenza da sorgente e asserzioni ispezionati; esecuzioni in [verification.md](../verification.md). Nessuna modifica del template è inclusa.
 
-Inherits: [GEN-002](../general.md) per errori/caricamento osservati, [GEN-003](../general.md) e [accesso](access.md) per navigazione/lettura. Architecture: [ARCH-002](../architecture.md). Definizioni condivise: [RANK-001](rankings.md) per aggregati, [AWARD-001/002/003/004/006](awards-avatars.md) per stati correnti, trofei e rendering; [PLAYER-001](players.md) per inattività. Queste regole non vengono ridefinite dal profilo.
+Inherits: [GEN-002/003](../general.md), [AUTH](access.md). Architecture: [ARCH-002](../architecture.md). Definizioni condivise: [RANK-001](rankings.md) per aggregati, [AWARD-001/002/003/004/006/010](awards-avatars.md) per stati correnti, trofei e rendering; [PLAYER-006](players.md) per modifica e inattività. Queste regole non vengono ridefinite dal profilo.
 
 ## PROFILE-001 — Identità dalla rotta e statistiche personali
 
@@ -24,11 +24,11 @@ Gap: ID inesistente, errore globale di caricamento, giocatore inattivo, formati/
 
 ## PROFILE-002 — Parti distintive e bacheca personale
 
-Il profilo rende l'avatar hero secondo [AWARD-006](awards-avatars.md), poi una sezione «Parti distintive dell'avatar» soltanto se esistono riconoscimenti correnti. L'elenco contiene prima la testa della medaglia e poi le parti associate ai badge mensile/serie, con immagine, etichetta e descrizione se disponibile. Non è una collezione storica dei badge: perdere lo stato rimuove la corrispondente parte distintiva.
+Il profilo rende l'avatar hero secondo [AWARD-006](awards-avatars.md), poi «Parti distintive dell'avatar» soltanto se esistono riconoscimenti correnti. L'elenco contiene prima la testa con la pelle del badge di classifica e poi le altre parti dei badge mensile/serie, con immagine, etichetta e descrizione se disponibile. Perdere lo stato rimuove la relativa parte distintiva.
 
-La bacheca filtra `monthlyChampions` per ID, conserva l'ordine ricevuto dallo store (mesi decrescenti) e mostra il numero dei premi; se non ne esistono appare lo stato vuoto. L'illustrazione thumbnail e la distinzione fra retroattivo ed esclusivo seguono [AWARD-003/004](awards-avatars.md). Per i retroattivi il titolo è «Miglior giocatore di <mese>»; da agosto 2026 è «Premio esclusivo <Mese>», indipendentemente dal fatto che il relativo artwork sia registrato.
+La bacheca conta e mostra solo i trofei assegnati al giocatore, dai più recenti, con nomenclatura, immagini e fallback di [AWARD-003/004/010](awards-avatars.md). Se non ne esistono appare lo stato vuoto.
 
-Un premio apre un dialog con artwork hero, titolo, nome del giocatore e saldo ELO salvato nel premio (fino a due decimali). Si chiude col pulsante, Escape o click sul fondale; il click sul contenuto non è trattato come fondale. Le parti distintive sono immagini descrittive nel layout corrente, **non pulsanti di ingrandimento**; soltanto i trofei hanno l'apertura dettaglio.
+Un premio apre un dialog con artwork hero, titolo, nome del giocatore e, per un premio mensile, saldo ELO salvato (fino a due decimali). Si chiude col pulsante, Escape o click sul fondale, non sul contenuto. Solo i trofei aprono il dettaglio: le parti distintive restano immagini descrittive.
 
 Code: `PlayerDetailPage.avatarParts`, `trophies`, `selectedAward`, `openTrophy`, `closeAward`, `closeFromBackdrop`, effetto `awardDialog`; [template](../../apps/web/src/app/features/player-detail/player-detail-page.html), `avatar-parts`, `trophy-cabinet`, `award-dialog`; `AppStore.loadMonthlyAwards`.
 

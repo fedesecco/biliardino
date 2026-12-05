@@ -1,11 +1,15 @@
 import { expect, test } from '@playwright/test';
 
-test('signs in with the fixed shared account and password', async ({
+test('AUTH-002, PLAYER-006: signs in and reaches contextual player management', async ({
   page,
 }) => {
   let passwordPayload: unknown = null;
   const userId = '11111111-1111-1111-1111-111111111111';
   const email = 'biliardino@teleniasoftware.com';
+  const player = {
+    id: 'maria', name: 'Maria Rossi', avatar_color: '#a8e6cf',
+    type: 'female', active: true, current_elo: 1000, games: 0,
+  };
   const encode = (value: object) =>
     Buffer.from(JSON.stringify(value)).toString('base64url');
   const now = Math.floor(Date.now() / 1000);
@@ -55,6 +59,10 @@ test('signs in with the fixed shared account and password', async ({
         }),
       });
     }
+    const table = new URL(route.request().url()).pathname.split('/').at(-1);
+    if (table === 'players' || table === 'players_with_draw_priority' || table === 'player_statistics') {
+      return route.fulfill({ json: [player] });
+    }
 
     return route.fulfill({
       status: 200,
@@ -79,4 +87,20 @@ test('signs in with the fixed shared account and password', async ({
     email: 'biliardino@teleniasoftware.com',
     password: 'password-condivisa-sicura',
   });
+
+  await page.getByRole('button', { name: 'Seleziona Maria Rossi' }).click();
+  const addPlayer = page.getByRole('button', { name: 'Aggiungi giocatore' });
+  await addPlayer.click();
+  const playerForm = page.getByRole('dialog', { name: 'Aggiungi alla rosa' });
+  await expect(playerForm).toBeVisible();
+  await playerForm.getByRole('button', { name: 'Chiudi modulo' }).click();
+  await expect(playerForm).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Seleziona Maria Rossi' })).toHaveAttribute('aria-pressed', 'true');
+
+  await page.goto(`/giocatore/${player.id}`);
+  await page.getByRole('link', { name: 'Modifica' }).click();
+  await expect(page).toHaveURL(/\/giocatore\/maria\/modifica$/);
+  await expect(page.getByLabel('Nome', { exact: true })).toHaveValue(player.name);
+  await page.getByRole('button', { name: 'Chiudi modulo' }).click();
+  await expect(page).toHaveURL(/\/giocatore\/maria$/);
 });
