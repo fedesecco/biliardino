@@ -181,6 +181,7 @@ describe('PlayerDetailPage', () => {
                 octoberTrophy,
                 exclusiveTrophy,
                 trophy,
+                { ...trophy, month_start: '2026-04-01' },
               ],
               [{ player_id: secondPlayer.id, position: 2 }],
             )),
@@ -213,7 +214,7 @@ describe('PlayerDetailPage', () => {
     expect(element.querySelector('.edit-player')?.getAttribute('href')).toBe(`/giocatore/${secondPlayer.id}/modifica`);
   });
 
-  it('AWARD-004: shows retroactive paper awards and exclusive prizes in the bacheca', () => {
+  it('AWARD-004: shows monthly artwork and the paper fallback in the bacheca', () => {
     const fixture = TestBed.createComponent(PlayerDetailPage);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
@@ -236,21 +237,19 @@ describe('PlayerDetailPage', () => {
       'Apri Trofeo mensile · Ottobre 2026',
       'Apri Trofeo mensile · Agosto 2026',
       'Apri Miglior giocatore di luglio 2026',
+      'Apri Miglior giocatore di aprile 2026',
     ]);
     expect(
-      [...element.querySelectorAll<HTMLImageElement>('app-trophy-artwork.exclusive img')].map(
+      [...element.querySelectorAll<HTMLImageElement>('.trophy-grid app-trophy-artwork img')].map(
         (image) => image.getAttribute('src'),
       ),
     ).toEqual([
       '/trophies/2026-12-256.webp',
       '/trophies/2026-10-256.webp',
       '/trophies/2026-08-256.webp',
+      '/trophies/2026-07-256.webp',
+      '/trophies/legacy-paper-256.webp',
     ]);
-    expect(
-      element
-        .querySelector<HTMLImageElement>('app-trophy-artwork.legacy img')
-        ?.getAttribute('src'),
-    ).toBe('/trophies/legacy-paper-256.webp');
   });
 
   it.each(['male', 'female'] as const)('shows %s status through the composed avatar and its distinctive parts', (type) => {

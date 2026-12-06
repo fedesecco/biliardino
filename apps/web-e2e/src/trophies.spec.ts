@@ -51,6 +51,10 @@ for (const width of [320, 393]) {
     const nameplates = shelves.locator('.nameplate');
     await expect(nameplates.locator('strong')).toHaveText(['2026', 'novembre 2026', 'giugno 2026', 'maggio 2026']);
     await expect(nameplates.getByRole('link')).toHaveText(Array<string>(4).fill(winner.name));
+    await expect(shelves.getByRole('img', { name: 'Miglior giocatore di giugno 2026' }))
+      .toHaveAttribute('src', '/trophies/2026-06-256.webp');
+    await expect(shelves.getByRole('img', { name: 'Miglior giocatore di maggio 2026' }))
+      .toHaveAttribute('src', '/trophies/2026-05-256.webp');
     const cabinetBox = await cabinet.boundingBox();
     const firstBox = await shelves.nth(0).boundingBox();
     const secondBox = await shelves.nth(1).boundingBox();
@@ -67,6 +71,10 @@ for (const width of [320, 393]) {
     await juneWinner.click();
     await expect(page.getByRole('heading', { name: winner.name })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Modifica' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Apri Miglior giocatore di giugno 2026' }).click();
+    await expect(page.getByRole('dialog').getByRole('img', { name: 'Miglior giocatore di giugno 2026' }))
+      .toHaveAttribute('src', '/trophies/2026-06-1024.webp');
+    await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Apri Trofeo annuale 2026 · 1° posto' }).click();
     await expect(page.getByRole('dialog')).toContainText('Trofeo annuale 2026 · 1° posto');
 
@@ -75,7 +83,7 @@ for (const width of [320, 393]) {
 
     await page.getByRole('link', { name: 'Classifiche' }).click();
     await expect(page.locator('.awards-grid app-trophy-artwork, .awards-grid img[src*="/trophies/"]')).toHaveCount(0);
-    const ranking = page.getByRole('button', { name: 'Classifica globale' });
+    const ranking = page.getByRole('button', { name: 'Classifica generale' });
     const filter = page.locator('.global-ranking-filter');
     const annualShortcut = page.getByRole('button', { name: 'Apri trofei annuali 2026' });
     await expect(filter).toHaveAttribute('aria-label', 'Mostra i giocatori non classificabili');

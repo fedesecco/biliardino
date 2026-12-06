@@ -1,4 +1,4 @@
-# Classifiche globali e mensili
+# Classifica generale e classifica mensile
 
 Documento canonico del prefisso `RANK`; [indice SpecLedger](../README.md). La pagina `/classifiche` è `AnalyticsPage`; `RankingPage` è incorporata nella card globale, non una seconda rotta pubblica autonoma.
 
@@ -49,7 +49,7 @@ Verification: verificare il computed e un consumatore reale su parità e soglie,
 
 L'anteprima globale mostra **soltanto i primi tre giocatori qualificati**, non le prime tre posizioni complete: il proprietario ha scelto di troncare a tre persone anche se un gruppo di ex aequo prosegue. Le posizioni e i vantaggi mostrati restano quelli ufficiali RANK-002/RANK-003 (ad esempio 1, 1, 3), non il numero della card. Per stabilizzare il taglio di un pareggio si usa ID crescente, senza cambiare il pari merito. Le righe complete aprono il profilo; le anteprime appartengono al pulsante di espansione, non sono link individuali.
 
-I titoli sono «Classifica globale» e «Classifica mensile». Su mobile, quando una card è aperta, l'intestazione con i suoi comandi resta in cima durante lo scorrimento della card e lascia il posto alla successiva.
+I titoli sono «Classifica generale» e «Classifica mensile». Su mobile, quando una card è aperta, l'intestazione con i suoi comandi resta in cima durante lo scorrimento della card e lascia il posto alla successiva.
 
 Non ci sono immagini dei trofei nelle card. L'icona dorata della globale, accanto al filtro, apre un unico dialog con le tre opere annuali ingrandite, non interattive, e il conto alla rovescia condiviso. L'icona è visibile tutto l'anno se esistono opere registrate per l'anno corrente di Roma (GEN-001). I trofei assegnati negli anni precedenti rimangono in vetrina e nelle bacheche (AWARD-009/010).
 
@@ -90,9 +90,9 @@ Tests: `previews the first three monthly standings rather than the global ELO or
 Verification: integrazione SQL/client con timestamp al confine del mese, parità del saldo, inattivi e aggiornamento della pagina a cavallo del mese; non inferire esito dall'helper del calendario isolato.
 
 
-## RANK-006 — Filtro dei non qualificati nella classifica globale
+## RANK-006 — Filtro dei non qualificati nella classifica generale
 
-Accanto al titolo della classifica globale, un controllo con icona consente di nascondere e ripristinare chi non ha raggiunto dieci partite. All'apertura della pagina il filtro è attivo e questi giocatori sono nascosti nell'elenco completo; l'utente può disattivarlo per mostrarli. Il controllo non apre né chiude la card, non cambia posizioni, riconoscimenti o classifica mensile, e comunica lo stato anche senza affidarsi al colore.
+Accanto al titolo della classifica generale, un controllo con icona consente di nascondere e ripristinare chi non ha raggiunto dieci partite. All'apertura della pagina il filtro è attivo e questi giocatori sono nascosti nell'elenco completo; l'utente può disattivarlo per mostrarli. Il controllo non apre né chiude la card, non cambia posizioni, riconoscimenti o classifica mensile, e comunica lo stato anche senza affidarsi al colore.
 
 Verification: passaggio tra lista completa e soli qualificati, soglia 9/10, assenza di qualificati e indipendenza dall'espansione.
 
@@ -100,7 +100,7 @@ Verification: passaggio tra lista completa e soli qualificati, soglia 9/10, asse
 
 Il pari merito globale condivide posizione e vantaggi. L'anteprima mostra solo qualificati e si limita a tre persone anche se tronca un gruppo.
 
-Restano confermati inattivi inclusi, soglia dieci solo globale, classifica mensile per saldo senza soglia e **posizioni mensili uniche** con spareggio per ID. Il chiarimento dei pari merito riguarda la classifica globale, non introduce co-vincitori mensili. Nessuna garanzia di aggiornamento esatto a mezzanotte è dedotta dalla presenza di Realtime.
+Restano confermati inattivi inclusi, soglia dieci solo nella generale, classifica mensile per saldo senza soglia e **posizioni mensili uniche** con spareggio per ID. Il chiarimento dei pari merito riguarda la classifica generale, non introduce co-vincitori mensili. Nessuna garanzia di aggiornamento esatto a mezzanotte è dedotta dalla presenza di Realtime.
 
 ## Storia, senza autorità concorrente
 

@@ -20,7 +20,7 @@
             [attr.aria-expanded]="globalRankingOpen()"
             aria-controls="global-ranking"
           >
-            Classifica globale
+            Classifica generale
           </button>
         </h2>
         @if (hasAnnualTrophies()) {
@@ -44,7 +44,7 @@
       @if (!globalRankingOpen()) {
       <div
         class="ranking-preview"
-        aria-label="Anteprima della classifica globale"
+        aria-label="Anteprima della classifica generale"
       >
         @for (row of globalLeaders(); track row.stat.id) {
         @let player = row.stat;

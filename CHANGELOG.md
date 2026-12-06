@@ -5,13 +5,12 @@
 ### Features
 
 - **Uniformata la terminologia**:
-  - La sezione classifiche contiene **Classifica annuale** e **Classifica mensile**.
+  - La sezione classifiche contiene **Classifica generale** e **Classifica mensile**.
   - **Trofeo** indica un premio permanente.
   - **Badge** indica uno stato temporaneo.
-- **Classifica annuale**: aggiunto un trofeo per la classifica.
-- **Classifica annuale**: aggiunto un pulsante per vedere il trofeo della classifica.
-- **Classifica annuale**: aggiunto un pulsante per nascondere/mostrare i giocatori con meno di 10 partite giocate.
-- **Classifica mensile**: aggiunto un pulsante per vedere il trofeo della classifica, al posto di essere sempre visibile.
+- **Classifica generale**: aggiunto un trofeo annuale per la classifica ed un pulsante per vederlo.
+- **Classifica generale**: aggiunto un pulsante per nascondere/mostrare i giocatori con meno di 10 partite giocate.
+- **Classifica mensile**: aggiunto un pulsante per vedere il trofeo della classifica, al posto di essere sempre visibile. Diventa come la classifica generale
 - **Changelog:** aggiunto indicatore quando c'è un changelog non ancora letto.
 - **Trofei**: nuova sezione. Contiene l'elenco di tutti i trofei distribuiti fino ad ora.
 
@@ -21,7 +20,7 @@
 
 ### Bugfixes
 
-- **Classifica globale:** a pari ELO i giocatori qualificati condividono posizione e colore della pelle dell’avatar.
+- **Classifica generale:** a pari ELO i giocatori qualificati condividono posizione e colore della pelle dell’avatar.
 
 ## [1.9.0]
 

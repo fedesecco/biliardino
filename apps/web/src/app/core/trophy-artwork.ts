@@ -79,6 +79,18 @@ const TROPHY_IMAGE_BY_MONTH: Record<string, TrophyImages> = {
     thumbnail: '/trophies/2027-12-256.webp',
     hero: '/trophies/2027-12-1024.webp',
   },
+  '2026-05-01': {
+    thumbnail: '/trophies/2026-05-256.webp',
+    hero: '/trophies/2026-05-1024.webp',
+  },
+  '2026-06-01': {
+    thumbnail: '/trophies/2026-06-256.webp',
+    hero: '/trophies/2026-06-1024.webp',
+  },
+  '2026-07-01': {
+    thumbnail: '/trophies/2026-07-256.webp',
+    hero: '/trophies/2026-07-1024.webp',
+  },
 };
 export function hasExclusiveTrophyArtwork(monthStart: string): boolean {
   return Boolean(TROPHY_IMAGE_BY_MONTH[monthStart]);
@@ -228,9 +240,8 @@ export class TrophyArtwork {
     () => !isRetroactiveMonthlyTrophy(this.monthStart()),
   );
   protected readonly imageUrl = computed(() => {
-    const images = this.isExclusive()
-      ? TROPHY_IMAGE_BY_MONTH[this.monthStart()]
-      : LEGACY_PAPER_IMAGES;
+    const images = TROPHY_IMAGE_BY_MONTH[this.monthStart()] ??
+      (this.isExclusive() ? undefined : LEGACY_PAPER_IMAGES);
     return images?.[this.size()] ?? null;
   });
   protected readonly artworkLabel = computed(() => {

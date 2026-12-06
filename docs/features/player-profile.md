@@ -34,7 +34,7 @@ Code: `PlayerDetailPage.avatarParts`, `trophies`, `selectedAward`, `openTrophy`,
 
 Tests: [player-detail-page.spec.ts](../../apps/web/src/app/features/player-detail/player-detail-page.spec.ts):
 
-- `shows retroactive paper awards and exclusive prizes in the bacheca` controlla titoli luglio/agosto/ottobre/novembre, ordine della fixture, coppa cartacea e thumbnail WebP registrati.
+- `shows monthly artwork and the paper fallback in the bacheca` controlla titoli, ordine della fixture, coppa cartacea per un retroattivo non registrato e thumbnail WebP per mesi registrati, incluso luglio 2026.
 - `shows %s status through the composed avatar and its distinctive parts`, parametrizzato Maschio/Femmina, controlla i tre livelli del hero e le tre parti oro/Bomboclat/serie 5.
 
 Gap: nessun caso apre/chiude il dialog del trofeo, verifica il saldo persistito, bacheca vuota, sparizione di uno stato o mese esclusivo senza artwork nella bacheca. L'ordine di fixture non verifica l'ordinamento della query reale.

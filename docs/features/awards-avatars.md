@@ -67,9 +67,9 @@ Verification: integrazione isolata su mese corrente/passato, saldo positivo/null
 
 ## AWARD-004 — Illustrazione mensile, retroattivi e fallback
 
-Il componente condiviso `TrophyArtwork` serve card mensile e bacheca/dialog; il nome accessibile del mese è italiano attraverso il calendario condiviso. I mesi **precedenti ad agosto 2026** sono retroattivi e usano la coppa cartacea `legacy-paper-256.webp`/`legacy-paper-1024.webp`, con etichetta `Miglior giocatore di …`.
+Il componente condiviso `TrophyArtwork` serve card mensile e bacheca/dialog; il nome accessibile del mese è italiano attraverso il calendario condiviso. I mesi **precedenti ad agosto 2026** restano retroattivi e mantengono l'etichetta `Miglior giocatore di …`.
 
-Da agosto 2026 la dicitura è «Trofeo mensile · <Mese e anno>». Ciascun mese registrato ha WebP 256 per thumbnail e 1024 per hero; senza registrazione, il mese mostra la coppa SVG di fallback con un nome accessibile che indica l'assenza dell'illustrazione. L'opera non si muove al passaggio del puntatore. Disponibilità grafica e assegnazione sono indipendenti; l'opera retroattiva e il titolo «Miglior giocatore di …» non cambiano.
+Da agosto 2026 la dicitura è «Trofeo mensile · <Mese e anno>». Ciascun mese registrato usa la propria illustrazione WebP da 256 pixel per thumbnail e da 1024 per hero, anche se retroattivo (maggio, giugno e luglio 2026). Senza registrazione, i retroattivi usano la coppa cartacea `legacy-paper-256.webp`/`legacy-paper-1024.webp`; gli altri mesi mostrano la coppa SVG di fallback con un nome accessibile che indica l'assenza dell'illustrazione. L'opera non si muove al passaggio del puntatore. Disponibilità grafica e assegnazione sono indipendenti.
 
 Code: [TrophyArtwork](../../apps/web/src/app/core/trophy-artwork.ts), `TROPHY_IMAGE_BY_MONTH`, `LEGACY_PAPER_IMAGES`, `isExclusive`, `imageUrl`, `artworkLabel`; [AnalyticsPage](../../apps/web/src/app/features/analytics/analytics-page.ts); [PlayerDetailPage](../../apps/web/src/app/features/player-detail/player-detail-page.ts).
 
@@ -147,13 +147,13 @@ Verification: consultazione pubblica su schermo stretto, mesi retroattivi ed esc
 
 Al confine del 1° gennaio 2027, ore 00:00 in `Europe/Rome`, si congelano le posizioni 1–3 tra chi ha disputato almeno dieci partite prima del confine. Si ordina per ELO globale a quella data; a pari ELO precede chi ha giocato più partite. A pari ELO e partite gli ex aequo ottengono lo stesso trofeo e la posizione successiva salta i posti occupati (es. 1, 1, 3). È uno spareggio esclusivo del trofeo, non cambia l'attribuzione delle pelli RANK-003.
 
-I trofei numerati 1, 2 e 3 sono premi permanenti; nella vetrina si applica AWARD-009, mentre nelle bacheche personali si chiamano «Trofeo annuale 2026 · <posizione>° posto» dopo l'assegnazione. Le immagini sono consultabili dal comando Trofei annuali della classifica globale senza attribuirle ai leader correnti (RANK-004). Partite successive al confine e ricalcoli dopo l'assegnazione non cambiano i premi.
+I trofei numerati 1, 2 e 3 sono premi permanenti; nella vetrina si applica AWARD-009, mentre nelle bacheche personali si chiamano «Trofeo annuale 2026 · <posizione>° posto» dopo l'assegnazione. Le immagini sono consultabili dal comando Trofei annuali della classifica generale senza attribuirle ai leader correnti (RANK-004). Partite successive al confine e ricalcoli dopo l'assegnazione non cambiano i premi.
 
 Verification: cutoff esclusivo, soglia 10, spareggio per partite, ex aequo e stabilità dopo l'assegnazione.
 
 ## Decisioni accettate e limiti
 
-Il premio già assegnato è unico e congelato; AWARD-003 resta parzialmente implementato. Confermati calendario Roma, soglie 3/5/10, estremi mensili senza soglia/segno, cutoff grafico agosto 2026, fallback cartaceo/SVG secondo epoca, tipo e precedenza dei livelli, notifiche ai soli partecipanti e laboratorio non persistente. Il fuso cron e la presenza di eventuali co-vincitori storici non sono accertati; non si inventano dati o correzioni distruttive.
+Il premio già assegnato è unico e congelato; AWARD-003 resta parzialmente implementato. Confermati calendario Roma, soglie 3/5/10, estremi mensili senza soglia/segno, titoli distinti da agosto 2026, fallback cartaceo/SVG secondo epoca, tipo e precedenza dei livelli, notifiche ai soli partecipanti e laboratorio non persistente. Il fuso cron e la presenza di eventuali co-vincitori storici non sono accertati; non si inventano dati o correzioni distruttive.
 
 ## Storia conservata, non requisiti attivi
 
