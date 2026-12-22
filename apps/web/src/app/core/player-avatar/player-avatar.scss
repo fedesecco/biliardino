@@ -45,6 +45,16 @@
   pointer-events: none;
 }
 
+t-mini {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+:host(.hero) t-mini {
+  pointer-events: auto;
+}
+
 .avatar-layer {
   position: absolute;
   top: 50%;

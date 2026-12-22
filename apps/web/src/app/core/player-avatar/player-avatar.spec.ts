@@ -1,9 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { Badge, BadgeKind } from '../monthly-badges/monthly-badges';
-import {
-  AVATAR_SETS,
-  type AvatarComposition,
-} from '../avatar-assets/avatar-assets';
+import { AVATAR_SETS } from '../avatar-assets/avatar-assets';
 import { PlayerAvatar } from './player-avatar';
 
 const BADGE_ARTWORK: Record<BadgeKind, string> = {
@@ -14,7 +11,7 @@ const BADGE_ARTWORK: Record<BadgeKind, string> = {
   'win-streak-10': AVATAR_SETS.male.hair['winstreak-10'].imageUrl,
 };
 
-describe('PlayerAvatar', () => {
+describe('AWARD-006, AWARD-014: PlayerAvatar', () => {
   let fixture: ComponentFixture<PlayerAvatar>;
 
   beforeEach(async () => {
@@ -30,11 +27,14 @@ describe('PlayerAvatar', () => {
     await fixture.whenStable();
   });
 
-  it('renders the three base avatar layers by default', () => {
+  it('keeps the original art as the fallback for a static portrait', () => {
     const avatar = fixture.nativeElement as HTMLElement;
 
     expect(avatar.textContent?.trim()).toBe('');
     expect(avatar.classList.contains('large')).toBe(true);
+    expect(
+      avatar.querySelector('t-mini[view="portrait"][render="image"]'),
+    ).not.toBeNull();
     expect(getComputedStyle(avatar).borderRadius).toBe('50%');
     expect(avatar.style.backgroundColor).toBe('rgb(168, 230, 207)');
     expect(getComputedStyle(avatar).color).toBe('rgb(32, 35, 47)');
@@ -57,9 +57,9 @@ describe('PlayerAvatar', () => {
     expect(avatar.querySelector('.avatar-layers')?.getAttribute('role')).toBe(
       'img',
     );
-    expect(avatar.querySelector('.avatar-layers')?.getAttribute('aria-label')).toBe(
-      'Avatar di Mario Rossi',
-    );
+    expect(
+      avatar.querySelector('.avatar-layers')?.getAttribute('aria-label'),
+    ).toBe('Avatar di Mario Rossi');
   });
 
   it('uses the female base face and hair for female avatars', () => {
@@ -67,9 +67,9 @@ describe('PlayerAvatar', () => {
     fixture.detectChanges();
 
     const layers = [
-      ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLImageElement>(
-        '.avatar-layer',
-      ),
+      ...(
+        fixture.nativeElement as HTMLElement
+      ).querySelectorAll<HTMLImageElement>('.avatar-layer'),
     ];
 
     expect(layers.map((layer) => layer.getAttribute('src'))).toEqual([
@@ -79,7 +79,7 @@ describe('PlayerAvatar', () => {
     ]);
   });
 
-  it('keeps hero avatars on the canonical artwork canvas', () => {
+  it('uses an interactive portrait with the original hero fallback', () => {
     fixture.componentRef.setInput('size', 'hero');
     fixture.detectChanges();
 
@@ -89,6 +89,9 @@ describe('PlayerAvatar', () => {
     ];
 
     expect(avatar.classList.contains('hero')).toBe(true);
+    expect(
+      avatar.querySelector('t-mini[view="portrait"]:not([render])'),
+    ).not.toBeNull();
     expect(
       layers.every(
         (layer) =>
@@ -108,23 +111,25 @@ describe('PlayerAvatar', () => {
 
     const avatar = fixture.nativeElement as HTMLElement;
     expect(
-      avatar.querySelector<HTMLImageElement>('.avatar-layer-head')?.getAttribute(
-        'src',
-      ),
+      avatar
+        .querySelector<HTMLImageElement>('.avatar-layer-head')
+        ?.getAttribute('src'),
     ).toBe(AVATAR_SETS.male.head.gold.imageUrl);
     expect(
-      avatar.querySelector<HTMLImageElement>('.avatar-layer-face')?.getAttribute(
-        'src',
-      ),
+      avatar
+        .querySelector<HTMLImageElement>('.avatar-layer-face')
+        ?.getAttribute('src'),
     ).toBe(AVATAR_SETS.male.face.bomboclat.imageUrl);
     expect(
-      avatar.querySelector<HTMLImageElement>('.avatar-layer-hair')?.getAttribute(
-        'src',
-      ),
+      avatar
+        .querySelector<HTMLImageElement>('.avatar-layer-hair')
+        ?.getAttribute('src'),
     ).toBe(AVATAR_SETS.male.hair['winstreak-5'].imageUrl);
     expect(avatar.querySelector('.avatar-content')).toBeNull();
     expect(avatar.querySelector('.streak-effect')).toBeNull();
-    expect(avatar.querySelector('.avatar-layers')?.getAttribute('aria-label')).toBe(
+    expect(
+      avatar.querySelector('.avatar-layers')?.getAttribute('aria-label'),
+    ).toBe(
       'Avatar di Mario Rossi: Oro in classifica, Bomboclat, 5 vittorie consecutive',
     );
   });
@@ -142,8 +147,9 @@ describe('PlayerAvatar', () => {
         fixture.componentRef.setInput('type', type);
         fixture.detectChanges();
 
-        const hair = (fixture.nativeElement as HTMLElement)
-          .querySelector<HTMLImageElement>('.avatar-layer-hair');
+        const hair = (
+          fixture.nativeElement as HTMLElement
+        ).querySelector<HTMLImageElement>('.avatar-layer-hair');
         expect(hair?.getAttribute('src')).toBe(
           AVATAR_SETS[type].hair[hairVariant].imageUrl,
         );
@@ -158,56 +164,27 @@ describe('PlayerAvatar', () => {
     ]);
     fixture.detectChanges();
 
-    const hair = (fixture.nativeElement as HTMLElement)
-      .querySelector<HTMLImageElement>('.avatar-layer-hair');
+    const hair = (
+      fixture.nativeElement as HTMLElement
+    ).querySelector<HTMLImageElement>('.avatar-layer-hair');
     expect(hair?.getAttribute('src')).toBe(
       AVATAR_SETS.female.hair['winstreak-5'].imageUrl,
     );
 
     fixture.componentRef.setInput('badges', []);
     fixture.detectChanges();
-    expect(hair?.getAttribute('src')).toBe(AVATAR_SETS.female.hair.base.imageUrl);
+    expect(hair?.getAttribute('src')).toBe(
+      AVATAR_SETS.female.hair.base.imageUrl,
+    );
+    expect(
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('t-mini')
+        ?.getAttribute('hair'),
+    ).toBe('bob');
 
     fixture.componentRef.setInput('type', 'male');
     fixture.detectChanges();
     expect(hair?.getAttribute('src')).toBe(AVATAR_SETS.male.hair.base.imageUrl);
-  });
-
-  it('lets manual parts override status and restores status when cleared', () => {
-    fixture.componentRef.setInput('medal', 'gold');
-    fixture.componentRef.setInput('badges', [
-      badge('monthly-champion', 'Bomboclat'),
-      badge('win-streak-5', 'Winstreak: 5'),
-    ]);
-    fixture.detectChanges();
-
-    const avatar = fixture.nativeElement as HTMLElement;
-    const sources = () => [
-      ...avatar.querySelectorAll<HTMLImageElement>('.avatar-layer'),
-    ].map((image) => image.getAttribute('src'));
-    const automaticSources = sources();
-
-    fixture.componentRef.setInput('composition', {
-      head: { type: 'female', variant: 'silver' },
-      face: { type: 'male', variant: 'base' },
-      hair: { type: 'female', variant: 'base' },
-    } satisfies AvatarComposition);
-    fixture.detectChanges();
-
-    expect(sources()).toEqual([
-      AVATAR_SETS.female.head.silver.imageUrl,
-      AVATAR_SETS.male.face.base.imageUrl,
-      AVATAR_SETS.female.hair.base.imageUrl,
-    ]);
-    expect(avatar.classList.contains('avatar-medal-silver')).toBe(true);
-    expect(avatar.classList.contains('avatar-medal-gold')).toBe(false);
-
-    fixture.componentRef.setInput('composition', null);
-    fixture.detectChanges();
-
-    expect(sources()).toEqual(automaticSources);
-    expect(avatar.classList.contains('avatar-medal-gold')).toBe(true);
-    expect(avatar.classList.contains('avatar-medal-silver')).toBe(false);
   });
 
   it('changes the face for the monthly last-place status', () => {
@@ -219,28 +196,24 @@ describe('PlayerAvatar', () => {
 
     const avatar = fixture.nativeElement as HTMLElement;
     expect(
-      avatar.querySelector<HTMLImageElement>('.avatar-layer-head')?.getAttribute(
-        'src',
-      ),
+      avatar
+        .querySelector<HTMLImageElement>('.avatar-layer-head')
+        ?.getAttribute('src'),
     ).toBe(AVATAR_SETS.male.head.bronze.imageUrl);
     expect(
-      avatar.querySelector<HTMLImageElement>('.avatar-layer-face')?.getAttribute(
-        'src',
-      ),
+      avatar
+        .querySelector<HTMLImageElement>('.avatar-layer-face')
+        ?.getAttribute('src'),
     ).toBe(AVATAR_SETS.male.face.scemo.imageUrl);
     expect(
-      avatar.querySelector<HTMLImageElement>('.avatar-layer-hair')?.getAttribute(
-        'src',
-      ),
+      avatar
+        .querySelector<HTMLImageElement>('.avatar-layer-hair')
+        ?.getAttribute('src'),
     ).toBe(AVATAR_SETS.male.hair.base.imageUrl);
   });
 });
 
-function badge(
-  kind: BadgeKind,
-  label: string,
-  description?: string,
-): Badge {
+function badge(kind: BadgeKind, label: string, description?: string): Badge {
   return {
     kind,
     label,

@@ -1,6 +1,6 @@
 {
   "name": "biliardino",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "license": "MIT",
   "scripts": {
     "start": "node tools/generate-env.mjs && nx serve web",
@@ -18,7 +18,9 @@
     "@angular/forms": "22.0.6",
     "@angular/platform-browser": "22.0.6",
     "@angular/router": "22.0.6",
+    "@fedesecco/minis": "file:vendor/fedesecco-minis-0.1.0.tgz",
     "@supabase/supabase-js": "^2.110.8",
+    "@telenia/minis": "file:vendor/telenia-minis-0.1.0.tgz",
     "marked": "^18.0.7",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",

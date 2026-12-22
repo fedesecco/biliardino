@@ -25,7 +25,7 @@ Verification: login fallito, logout e ripristino/refresh sessione richiedono ult
 
 Giocatori, statistiche, classifiche, premi persistenti, vetrina Trofei, profili e storico sono consultabili senza autenticazione. Creazione contestuale e modifica del profilo sono riservate all'account condiviso. La guard attende `authReady`, poi consente la route di modifica oppure rimanda a `/accedi`. Nascondere un'azione non è l'unico controllo e una guard non è la protezione database.
 
-La route `/` resta pubblica, ma il client non legge né sottoscrive la partita attiva per utenti non autorizzati e non espone loro i comandi di modifica. Il laboratorio avatar resta pubblico e locale, come [AWARD-008](awards-avatars.md).
+La route `/` resta pubblica, ma il client non legge né sottoscrive la partita attiva per utenti non autorizzati e non espone loro i comandi di modifica.
 
 Code: [guard](../../apps/web/src/app/core/auth/company-user.guard.ts), [rotte](../../apps/web/src/app/app.routes.ts), `AppStore` effect di sottoscrizione; policy SELECT in [schema iniziale](../../supabase/migrations/202607210001_initial.sql), viste `security_invoker` e policy premi.
 Tests: «does not read or subscribe to a game while logged out, including reconnect events» e «clears the game on logout and ignores late events and pending snapshots» in [app-store-live.spec.ts](../../apps/web/src/app/core/app-store-live.spec.ts) verificano il client simulato. Il test di navigazione pubblica in [app.spec.ts](../../apps/web/src/app/app.spec.ts) non verifica direttamente la guard o RLS.

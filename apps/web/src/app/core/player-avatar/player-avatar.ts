@@ -1,10 +1,16 @@
-import { Component, computed, input } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  CUSTOM_ELEMENTS_SCHEMA,
+  input,
+} from '@angular/core';
+import { defineTeleniaMiniElement } from '@telenia/minis';
 import type { AvatarType, PlayerAvatarMedal } from '../models';
 import type { Badge } from '../monthly-badges/monthly-badges';
 import {
   AVATAR_ARTWORK_SIZE,
   AVATAR_SETS,
-  type AvatarComposition,
   type AvatarVariants,
 } from '../avatar-assets/avatar-assets';
 import { GLOBAL_MEDAL_DETAILS } from '../recognitions/recognitions';
@@ -34,39 +40,50 @@ const MEDAL_BORDER_COLORS: Record<PlayerAvatarMedal, string> = {
   bronze: '#a6532e',
 };
 
+let registration: Promise<void> | undefined;
+
 @Component({
   selector: 'app-player-avatar',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-    <span
-      class="avatar-layers"
-      role="img"
-      [attr.aria-label]="avatarLabel()"
-    >
-      @for (layer of avatarLayers(); track layer.kind) {
-        <img
-          class="avatar-layer"
-          [class.avatar-layer-head]="layer.kind === 'head'"
-          [class.avatar-layer-face]="layer.kind === 'face'"
-          [class.avatar-layer-hair]="layer.kind === 'hair'"
-          [src]="layer.imageUrl"
-          alt=""
-          aria-hidden="true"
-          [width]="avatarArtworkSize"
-          [height]="avatarArtworkSize"
-          [style.--avatar-layer-scale-x]="layer.layout.scaleX"
-          [style.--avatar-layer-scale-y]="layer.layout.scaleY"
-          [style.--avatar-layer-offset-x]="layer.layout.offsetX"
-          [style.--avatar-layer-offset-y]="layer.layout.offsetY"
-        />
-      }
+    <span class="avatar-layers" role="img" [attr.aria-label]="avatarLabel()">
+      <t-mini
+        aria-hidden="true"
+        view="portrait"
+        [attr.render]="size() === 'hero' ? null : 'image'"
+        [attr.skin]="medal()"
+        [attr.hair]="miniHair()"
+        [attr.expression]="miniExpression()"
+        [attr.eyewear]="
+          monthlyBadge()?.kind === 'monthly-champion' ? 'sunglasses' : null
+        "
+      >
+        @for (layer of avatarLayers(); track layer.kind) {
+          <img
+            class="avatar-layer"
+            [class.avatar-layer-head]="layer.kind === 'head'"
+            [class.avatar-layer-face]="layer.kind === 'face'"
+            [class.avatar-layer-hair]="layer.kind === 'hair'"
+            [src]="layer.imageUrl"
+            alt=""
+            aria-hidden="true"
+            [width]="avatarArtworkSize"
+            [height]="avatarArtworkSize"
+            [style.--avatar-layer-scale-x]="layer.layout.scaleX"
+            [style.--avatar-layer-scale-y]="layer.layout.scaleY"
+            [style.--avatar-layer-offset-x]="layer.layout.offsetX"
+            [style.--avatar-layer-offset-y]="layer.layout.offsetY"
+          />
+        }
+      </t-mini>
     </span>
   `,
   styleUrl: './player-avatar.scss',
   host: {
     '[class]': 'size()',
-    '[class.avatar-medal-gold]': 'headPart().variant === "gold"',
-    '[class.avatar-medal-silver]': 'headPart().variant === "silver"',
-    '[class.avatar-medal-bronze]': 'headPart().variant === "bronze"',
+    '[class.avatar-medal-gold]': 'medal() === "gold"',
+    '[class.avatar-medal-silver]': 'medal() === "silver"',
+    '[class.avatar-medal-bronze]': 'medal() === "bronze"',
     '[style.background-color]': 'color()',
     '[style.border-color]': 'medalBorderColor()',
   },
@@ -78,14 +95,22 @@ export class PlayerAvatar {
   readonly size = input<PlayerAvatarSize>('medium');
   readonly medal = input<PlayerAvatarMedal | null>(null);
   readonly badges = input<Badge[]>([]);
-  readonly composition = input<AvatarComposition | null>(null);
+
+  constructor() {
+    afterNextRender(() => {
+      if (
+        'WebGL2RenderingContext' in window &&
+        'IntersectionObserver' in window
+      ) {
+        // If the viewer bundle is unavailable, the light-DOM fallback stays visible.
+        registration ??= defineTeleniaMiniElement({
+          assetBase: '/minis/',
+        }).catch(() => undefined);
+      }
+    });
+  }
+
   protected readonly avatarArtworkSize = AVATAR_ARTWORK_SIZE;
-  protected readonly headPart = computed<AvatarComposition['head']>(
-    () => this.composition()?.head ?? {
-      type: this.type(),
-      variant: this.medal() ?? 'base',
-    },
-  );
   protected readonly monthlyBadge = computed(
     () =>
       this.badges().find(
@@ -97,23 +122,40 @@ export class PlayerAvatar {
       this.badges().find(({ kind }) => Boolean(WIN_STREAK_HAIR_PARTS[kind])) ??
       null,
   );
+  protected readonly miniHair = computed(() => {
+    const streak = this.streakBadge();
+    return (
+      (streak && WIN_STREAK_HAIR_PARTS[streak.kind]) ??
+      (this.type() === 'female' ? 'bob' : 'quiff')
+    );
+  });
+  protected readonly miniExpression = computed(() => {
+    switch (this.monthlyBadge()?.kind) {
+      case 'monthly-champion':
+        return 'cool';
+      case 'monthly-last':
+        return 'stoned';
+      default:
+        return null;
+    }
+  });
   protected readonly avatarLayers = computed(() => {
     const avatarSet = AVATAR_SETS[this.type()];
-    const composition = this.composition();
-    const headPart = this.headPart();
     const monthlyBadge = this.monthlyBadge();
     const streakBadge = this.streakBadge();
-    const head = AVATAR_SETS[headPart.type].head[headPart.variant];
-    const face = composition
-      ? AVATAR_SETS[composition.face.type].face[composition.face.variant]
-      : avatarSet.face[
-          monthlyBadge ? MONTHLY_FACE_PARTS[monthlyBadge.kind] ?? 'base' : 'base'
-        ];
-    const hair = composition
-      ? AVATAR_SETS[composition.hair.type].hair[composition.hair.variant]
-      : avatarSet.hair[
-          streakBadge ? WIN_STREAK_HAIR_PARTS[streakBadge.kind] ?? 'base' : 'base'
-        ];
+    const head = avatarSet.head[this.medal() ?? 'base'];
+    const face =
+      avatarSet.face[
+        monthlyBadge
+          ? (MONTHLY_FACE_PARTS[monthlyBadge.kind] ?? 'base')
+          : 'base'
+      ];
+    const hair =
+      avatarSet.hair[
+        streakBadge
+          ? (WIN_STREAK_HAIR_PARTS[streakBadge.kind] ?? 'base')
+          : 'base'
+      ];
 
     return [
       {
@@ -134,9 +176,6 @@ export class PlayerAvatar {
     ];
   });
   protected readonly avatarLabel = computed(() => {
-    if (this.composition()) {
-      return `Avatar di ${this.name()}`;
-    }
     const medal = this.medal();
     const monthlyBadge = this.monthlyBadge();
     const streakBadge = this.streakBadge();
@@ -151,7 +190,7 @@ export class PlayerAvatar {
       : `Avatar di ${this.name()}`;
   });
   protected readonly medalBorderColor = computed(() => {
-    const head = this.headPart().variant;
-    return head === 'base' ? null : MEDAL_BORDER_COLORS[head];
+    const medal = this.medal();
+    return medal ? MEDAL_BORDER_COLORS[medal] : null;
   });
 }

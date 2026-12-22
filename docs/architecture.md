@@ -74,7 +74,7 @@ Prima di bootstrap, `index.html` carica `env.js`, che espone `window.__BILIARDIN
 
 `readRuntimeEnvironment` rimuove gli spazi e restituisce configurazione assente se manca uno dei due valori. In questo caso non viene creato un client Supabase e la shell mostra l'avviso di configurazione mancante. `npm run start` e `npm run build:web` eseguono il generatore prima di Nx; invocare direttamente `npx nx build web` non equivale a rigenerare `env.js`.
 
-Netlify è configurato per eseguire `npm run build:web`, pubblicare `dist/apps/web/browser` e riscrivere le rotte su `/index.html`. Il changelog radice è copiato fra gli asset dal target build. I documenti `docs/` sono specifiche della repository, non nuove pagine pubblicate nell'app.
+Netlify è configurato per eseguire `npm run build:web`, pubblicare `dist/apps/web/browser` e riscrivere le rotte su `/index.html`. Il changelog radice è copiato fra gli asset dal target build. I pacchetti Minis entrano nel build come archivi npm versionati sotto `vendor/`, senza checkout fratelli o accesso a repository private in CI. Il target copia da essi solo i GLB generici in `/minis/`. I documenti `docs/` sono specifiche della repository, non nuove pagine pubblicate nell'app.
 
 Divergenza operativa: `package.json` dichiara Node 24.18.0 tramite Volta e la CI usa Node 24, mentre `netlify.toml` dichiara Node 22.22.3. Si conserva la distinzione fra configurazioni osservate, senza certificare compatibilità o cambiare hosting durante l'adozione; limite in [open-questions.md](open-questions.md).
 

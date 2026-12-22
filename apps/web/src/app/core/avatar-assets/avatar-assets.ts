@@ -26,13 +26,6 @@ export interface AvatarSet {
   hair: Record<AvatarVariants['hair'], AvatarArtwork>;
 }
 
-export type AvatarComposition = {
-  [Layer in keyof AvatarVariants]: {
-    type: AvatarType;
-    variant: AvatarVariants[Layer];
-  };
-};
-
 const avatarArtwork = (
   path: string,
   layout: AvatarLayerLayout,

@@ -41,10 +41,9 @@ La navigazione principale offre Gioca, Classifiche, Storico e Trofei a tutti. La
 | `/giocatore/:id/modifica` | Modifica del giocatore, riservata all'account autorizzato |
 | `/accedi` | Accesso con password dell'account condiviso |
 | `/changelog` | Changelog pubblico |
-| `/avatar-lab` | Laboratorio avatar senza voce nella navigazione principale |
 | Altri percorsi | Redirect a `/` |
 
-La route laboratorio non è protetta da guard nel sorgente; è una superficie di anteprima, non un comando di modifica del database. Le feature ricevono azioni contestuali nello stesso dock della navigazione; cambiare pagina rimuove le azioni della pagina precedente.
+Le anteprime degli avatar sono esterne all'app ([AWARD-013](features/awards-avatars.md)). Le feature ricevono azioni contestuali nello stesso dock della navigazione; cambiare pagina rimuove le azioni della pagina precedente.
 
 Code: [rotte](../apps/web/src/app/app.routes.ts), `App.pageActions`/`bottomActions`, [shell](../apps/web/src/app/app.html).
 Tests: «renders the public navigation when Supabase is not configured» in [app.spec.ts](../apps/web/src/app/app.spec.ts) verifica navigazione pubblica, collegamento versione e avviso. Non copre tutti i deep link, la guard o il logout reale.

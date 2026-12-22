@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.11.0]
+
+### Features
+
+- **Avatar:** i profili mostrano un ritratto 3D ruotabile; nelle liste e nelle card il ritratto è statico. Medaglie, premi mensili e serie continuano a cambiare l'aspetto del giocatore.
+
+### Changes
+
+- **Avatar:** le anteprime di prova sono separate dall’app.
+
 ## [1.10.0]
 
 ### Features

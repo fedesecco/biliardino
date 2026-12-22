@@ -25,7 +25,7 @@ Ogni prefisso ha un solo ambito proprietario nell'intera repository. I collegame
 | HIST | [features/history.md](features/history.md) | HIST-001–HIST-005: pagine/filtro, card, eliminazione, import, realtime |
 | PLAYER | [features/players.md](features/players.md) | PLAYER-001–PLAYER-006: rosa, validazione, colori, tipo, salvataggio, gestione contestuale |
 | RANK | [features/rankings.md](features/rankings.md) | RANK-001–RANK-006: aggregati, classifica, medaglie, anteprime, mensile, filtro globale |
-| AWARD | [features/awards-avatars.md](features/awards-avatars.md) | AWARD-001–AWARD-010: riconoscimenti, artwork, workflow, avatar, vetrina e podio permanente |
+| AWARD | [features/awards-avatars.md](features/awards-avatars.md) | AWARD-001–AWARD-014: riconoscimenti, artwork, workflow, avatar, vetrina, podio permanente e separazione delle anteprime |
 | PROFILE | [features/player-profile.md](features/player-profile.md) | PROFILE-001–PROFILE-005: identità, bacheca, risultati, rapporti, caricamenti/categorie |
 
 Le pagine di indice, fonti, decisioni e verifiche rimandano alle autorità sopra; non sono un secondo elenco di definizioni. La formula ELO non è ridefinita dalla classifica; la posizione globale non è ridefinita dall'avatar; l'accesso non è ridefinito dalla visibilità di un pulsante.
@@ -50,6 +50,8 @@ Restano fuori dall'evidenza raccolta: configurazione/schema e log live Supabase,
 - Sostituire sostanzialmente un obbligo richiede un nuovo ID e collegamenti reciproci `Supersedes`/`Superseded by`; la vecchia identità resta risolvibile. Le sole chiarificazioni mantengono l'ID. All'avvio del ledger non esistevano precedenti ID da migrare; le regole storiche sono conservate come provenienza, non come falsi record già approvati.
 
 ## Lavoro futuro
+
+I documenti canonici descrivono decisioni e contratti correnti, con il loro stato di implementazione ed evidenza. Todos, roadmap e ipotesi di sviluppo futuro restano fuori dai `docs`; una scelta concordata entra nel documento di dominio quando diventa il contratto dell'incremento corrente.
 
 Usare la skill `$spec-ledger` installata nel contesto di lavoro. Sequenza: comprendere → chiarire → analizzare coerenza e impatti → documentare l'intento concordato → validare gli accordi → implementare → scrivere/aggiornare i test necessari → verificare → audit.
 

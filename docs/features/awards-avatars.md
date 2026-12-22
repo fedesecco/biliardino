@@ -93,21 +93,19 @@ Source / evidence: [skill monthly-badge-artwork](../../.agents/skills/monthly-ba
 
 Tests: nessun test automatico del helper individuato nel perimetro esplorato; le asserzioni sui consumatori sono quelle di AWARD-004. Verification: in un futuro incarico eseguire il workflow della skill e i controlli Nx previsti, una volta dopo le modifiche; nessuna esecuzione rivendicata qui.
 
-## AWARD-006 — Composizione dei tre livelli dell'avatar
+## AWARD-006 — Composizione dei tre livelli del fallback 2D
 
-L'avatar è composto nell'ordine **testa/pelle → viso → capelli**, su canvas canonico 512×512, non da iniziali o badge sovrapposti. Il colore del giocatore rimane lo sfondo. Il tipo persistito ([PLAYER-004](players.md)) sceglie viso e capelli base; teste base/oro/argento/bronzo e volti Bomboclat/Scemo sono condivisi fra Maschio/Femmina. I capelli base e delle tre serie hanno varianti per tipo. Gli URL del catalogo aggiungono la versione applicativa come parametro.
+Il fallback 2D di AWARD-014 è composto nell'ordine **testa/pelle → viso → capelli**, su canvas canonico 512×512, non da iniziali o badge sovrapposti. Il colore del giocatore rimane lo sfondo. Il tipo persistito ([PLAYER-004](players.md)) sceglie viso e capelli base; teste base/oro/argento/bronzo e volti Bomboclat/Scemo sono condivisi fra Maschio/Femmina. I capelli base e delle tre serie hanno varianti per tipo. Gli URL del catalogo aggiungono la versione applicativa come parametro.
 
-In modalità automatica, il colore di classifica RANK-003 determina testa e bordo; il primo badge mensile determina il viso; il primo badge di serie riconosciuto determina i capelli. I tre stati coesistono. Senza stato si usa il corrispondente livello base. Lo store unisce prima il badge mensile e poi quello della fascia massima di serie; il componente non sceglie autonomamente la fascia più alta fra input arbitrari duplicati.
+Il colore di classifica RANK-003 determina testa e bordo; il primo badge mensile determina il viso; il primo badge di serie riconosciuto determina i capelli. I tre stati coesistono. Senza stato si usa il corrispondente livello base. Lo store unisce prima il badge mensile e poi quello della fascia massima di serie; il componente non sceglie autonomamente la fascia più alta fra input arbitrari duplicati.
 
-Un input esplicito `composition` ha precedenza su **tutti** i livelli automatici e può combinare tipi diversi per livello; rimuoverlo ripristina la composizione automatica. Bordo e classe medaglia seguono la testa effettiva, anche in manuale. Questa precedenza serve il laboratorio, non salva una personalizzazione nel profilo.
+Il contenitore dei livelli ha ruolo immagine e label `Avatar di <nome>` con medaglia, stato mensile e descrizione della serie; le immagini di livello sono decorative (`alt=""`, `aria-hidden`). I nomi colorati sono resi dai consumatori in base alla medaglia, non dal componente avatar.
 
-Il contenitore dei livelli ha ruolo immagine e label `Avatar di <nome>` con medaglia, stato mensile e descrizione della serie quando automatici; le immagini di livello sono decorative (`alt=""`, `aria-hidden`). In manuale la label contiene solo il nome. I nomi colorati sono resi dai consumatori in base alla medaglia, non dal componente avatar.
+Code: [avatar-assets.ts](../../apps/web/src/app/core/avatar-assets/avatar-assets.ts), `AvatarVariants`, `AVATAR_SETS`; [PlayerAvatar](../../apps/web/src/app/core/player-avatar/player-avatar.ts), `monthlyBadge`, `streakBadge`, `avatarLayers`, `avatarLabel`, `medalBorderColor`; `AppStore.badges`.
 
-Code: [avatar-assets.ts](../../apps/web/src/app/core/avatar-assets/avatar-assets.ts), `AvatarVariants`, `AvatarComposition`, `AVATAR_SETS`; [PlayerAvatar](../../apps/web/src/app/core/player-avatar/player-avatar.ts), `headPart`, `monthlyBadge`, `streakBadge`, `avatarLayers`, `avatarLabel`, `medalBorderColor`; `AppStore.badges`.
+Tests: [player-avatar.spec.ts](../../apps/web/src/app/core/player-avatar/player-avatar.spec.ts) verifica i livelli base dei due tipi, il canvas, l'accessibilità, le serie e la composizione simultanea dei badge. `renders winstreak hair without clipping the player card` in [play-page.spec.ts](../../apps/web/src/app/features/play/play-page.spec.ts) controlla presenza capelli e overflow della card, non una prova visuale multipiattaforma.
 
-Tests: [player-avatar.spec.ts](../../apps/web/src/app/core/player-avatar/player-avatar.spec.ts): `renders the three base avatar layers by default` (canvas, assenza iniziali, sfondo, ruolo/label); `uses the female base face and hair for female avatars`; `keeps hero avatars on the canonical artwork canvas`; `composes ranking, monthly and winstreak status in separate layers`; `lets manual parts override status and restores status when cleared`; `changes the face for the monthly last-place status`. Ulteriore consumo: `renders winstreak hair without clipping the player card` in [play-page.spec.ts](../../apps/web/src/app/features/play/play-page.spec.ts) controlla presenza capelli e overflow della card, non una prova visuale multipiattaforma.
-
-Verification: mantenere test di composizione e precedenza e, per cambi di asset/layout, osservare i consumatori reali; non derivare dalle sole dimensioni dichiarate la correttezza grafica.
+Verification: mantenere test di composizione e, per cambi di asset/layout, osservare i consumatori reali; non derivare dalle sole dimensioni dichiarate la correttezza grafica.
 
 ## AWARD-007 — Nuovi riconoscimenti dopo la conferma partita
 
@@ -127,15 +125,10 @@ Verification: integrazione di una conferma reale con acquisizioni simultanee e c
 
 ## AWARD-008 — Laboratorio locale senza modifica dei giocatori
 
-`/avatar-lab` è una rotta senza guard, distinta dalla gestione giocatori. Consente di combinare liberamente base, occhi/viso e capelli nell'anteprima attraverso `composition`, senza usare `AppStore`, richieste di salvataggio o campi del giocatore. L'iniziale combina testa e viso maschili base con capelli femminili base. Parti condivise appaiono una volta con etichetta `Comune`, le altre riportano il tipo; il raggruppamento usa gli oggetti artwork condivisi del catalogo.
+Status: Superseded  
+Superseded by: AWARD-013
 
-Un solo elenco è aperto alla volta. I controlli espongono combobox/listbox/opzioni, selezione e indice attivo; frecce navigano senza oltrepassare gli estremi, Home/End vanno agli estremi, Enter/spazio aprono o confermano, Tab ed Escape chiudono. Dopo scelta o Escape il focus torna al trigger. Pointer esterno/blur chiudono; il pannello si posiziona sopra o sotto in base allo spazio disponibile e l'opzione attiva viene mantenuta visibile.
-
-Code: [AvatarLabPage](../../apps/web/src/app/features/avatar-lab/avatar-lab-page.ts), `avatarOptions`, `controls`, `composition`, `choose`, `onKeydown`, `onOutsidePointerDown`, `positionDropdown`, `scrollActiveOptionIntoView`; [template](../../apps/web/src/app/features/avatar-lab/avatar-lab-page.html); [rotte](../../apps/web/src/app/app.routes.ts).
-
-Tests: nessun file di test del laboratorio individuato nella cartella. Il test manuale della `composition` in `PlayerAvatar` copre solo il consumatore dei livelli, non combobox, focus, deduplicazione o mancata persistenza del laboratorio.
-
-Verification: navigazione via tastiera e pointer, gestione focus/pannello su viewport diversi e assenza di scritture al cambio delle parti, in un futuro ambiente di verifica.
+La pagina `/avatar-lab` permetteva la composizione manuale dei livelli 2D. È stata ritirata per separare le prove grafiche dall’applicazione.
 
 ## AWARD-009 — Vetrina pubblica Trofei
 
@@ -151,9 +144,48 @@ I trofei numerati 1, 2 e 3 sono premi permanenti; nella vetrina si applica AWARD
 
 Verification: cutoff esclusivo, soglia 10, spareggio per partite, ex aequo e stabilità dopo l'assegnazione.
 
+## AWARD-011 — Prototipo base 3D isolato
+
+Type: Decision  
+Status: Deprecated
+
+Il prototipo sperimentava una base umana statica derivata da Sprite di Blender Studio (CC BY 4.0), preservandone forme e proporzioni. È stato ritirato senza integrarlo nell'app. I Mini 3D della libreria indipendente non derivano da Sprite; Biliardino mantiene gli avatar di AWARD-006 e le anteprime esterne di AWARD-013.
+
+## AWARD-012 — Anteprima dei Mini 3D
+
+Status: Superseded  
+Superseded by: AWARD-013
+
+La pagina `/avatars` permetteva di provare i Mini 3D nell'app. L'anteprima appartiene ora alla libreria indipendente.
+
+## AWARD-013 — Anteprime esterne al calcetto
+
+Type: Decision  
+Status: Accepted  
+Supersedes: AWARD-008, AWARD-012  
+Inherits: [GEN-003](../general.md)
+
+Il calcetto mostra gli avatar dei giocatori (AWARD-014) senza editor di prova. `/avatar-lab` e `/avatars` seguono la regola dei percorsi sconosciuti. Il laboratorio eseguibile risiede nella repository di Minis.
+
+Code: [rotte](../../apps/web/src/app/app.routes.ts), [PlayerAvatar](../../apps/web/src/app/core/player-avatar/player-avatar.ts).  
+Tests: [avatar-routes.spec.ts](../../apps/web-e2e/src/avatar-routes.spec.ts) verifica il ritorno alla pagina iniziale da entrambi i vecchi URL. I test AWARD-006 coprono il rendering automatico dei giocatori.
+
+## AWARD-014 — Avatar Minis dei giocatori
+
+Type: Requirement  
+Status: Accepted  
+Depends on: AWARD-001, AWARD-002, AWARD-006, [RANK-003](rankings.md), [PLAYER-004](players.md)
+
+Il ritratto nel profilo è ruotabile; in liste, classifiche, storico e card di gioco è una miniatura statica. Le miniature condividono il renderer della libreria. Senza asset personalizzati si mostra il volto generico. Il tipo già salvato sceglie ciuffo o caschetto; il badge di serie attivo sostituisce la pettinatura. Oro, argento e bronzo colorano la pelle; Bomboclat usa il sorriso di sfida e gli occhiali, Scemo del Villaggio usa la relativa espressione. Questi stati coesistono e scompaiono quando il premio non è più attivo. Sfondo, bordo e descrizione accessibile del giocatore restano disponibili.
+
+In attesa o in caso di indisponibilità dei Mini si mostra il fallback di AWARD-006. L'uso di Minis non modifica dati, assegnazioni di premi, immagini dei riconoscimenti o permessi. L'app non distribuisce asset personali.
+
+Code: [PlayerAvatar](../../apps/web/src/app/core/player-avatar/player-avatar.ts).  
+Tests: [player-avatar.spec.ts](../../apps/web/src/app/core/player-avatar/player-avatar.spec.ts), [minis-avatar.spec.ts](../../apps/web-e2e/src/minis-avatar.spec.ts).
+
 ## Decisioni accettate e limiti
 
-Il premio già assegnato è unico e congelato; AWARD-003 resta parzialmente implementato. Confermati calendario Roma, soglie 3/5/10, estremi mensili senza soglia/segno, titoli distinti da agosto 2026, fallback cartaceo/SVG secondo epoca, tipo e precedenza dei livelli, notifiche ai soli partecipanti e laboratorio non persistente. Il fuso cron e la presenza di eventuali co-vincitori storici non sono accertati; non si inventano dati o correzioni distruttive.
+Il premio già assegnato è unico e congelato; AWARD-003 resta parzialmente implementato. Confermati calendario Roma, soglie 3/5/10, estremi mensili senza soglia/segno, titoli distinti da agosto 2026, fallback cartaceo/SVG secondo epoca, tipo e precedenza dei livelli e notifiche ai soli partecipanti. Il fuso cron e la presenza di eventuali co-vincitori storici non sono accertati; non si inventano dati o correzioni distruttive.
 
 ## Storia conservata, non requisiti attivi
 

@@ -9,7 +9,13 @@
     "build": {
       "executor": "@angular/build:application",
       "outputs": ["{options.outputPath}"],
-      "inputs": ["production", "^production", "{projectRoot}/public/env.js"],
+      "inputs": [
+        "production",
+        "^production",
+        "{projectRoot}/public/env.js",
+        "{workspaceRoot}/CHANGELOG.md",
+        "{workspaceRoot}/vendor/*.tgz"
+      ],
       "defaultConfiguration": "production",
       "options": {
         "outputPath": "dist/apps/web",
@@ -24,6 +30,11 @@
           {
             "glob": "CHANGELOG.md",
             "input": "."
+          },
+          {
+            "glob": "*.glb",
+            "input": "node_modules/@fedesecco/minis/assets",
+            "output": "minis"
           }
         ],
         "styles": ["apps/web/src/styles.scss"]
